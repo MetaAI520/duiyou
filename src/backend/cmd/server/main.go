@@ -8,8 +8,11 @@ import (
 
 	"duiyou/backend/internal/config"
 	"duiyou/backend/internal/featureflags"
+	"duiyou/backend/internal/handler"
 	"duiyou/backend/internal/health"
 	"duiyou/backend/internal/middleware"
+	"duiyou/backend/internal/repository"
+	"duiyou/backend/internal/service"
 )
 
 func main() {
@@ -21,6 +24,11 @@ func main() {
 	if gin.Mode() == gin.DebugMode {
 		flags.Set("user_system", true)
 	}
+
+	// 依赖注入（MVP内存实现，生产环境替换为 PostgreSQL 实现）
+	userRepo := repository.NewMemoryUserRepo()
+	userSvc := service.NewUserService(userRepo, cfg.JWTSecret, cfg.JWTExpire)
+	userH := handler.New(userSvc, flags)
 
 	r := gin.Default()
 
@@ -37,9 +45,21 @@ func main() {
 	healthHandler := health.New(flags)
 	r.GET("/api/v1/health", healthHandler.Health)
 
-	// API v1 路由组（需要JWT认证的业务接口，后续Task注册）
-	// apiV1 := r.Group("/api/v1")
-	// apiV1.Use(middleware.JWTAuth(cfg.JWTSecret))
+	// 公开路由（无需JWT）：注册/登录
+	authPub := r.Group("/api/v1/auth")
+	{
+		authPub.POST("/register", userH.Register)
+		authPub.POST("/login", userH.Login)
+	}
+
+	// 受保护路由（需JWT）：刷新Token + 个人主页
+	authSec := r.Group("/api/v1")
+	authSec.Use(middleware.JWTAuth(cfg.JWTSecret))
+	{
+		authSec.POST("/auth/refresh", userH.Refresh)
+		authSec.GET("/profile", userH.GetProfile)
+		authSec.PUT("/profile", userH.UpdateProfile)
+	}
 
 	log.Printf("duiyou backend starting on :%s (mode=%s)", cfg.Port, gin.Mode())
 	if err := r.Run(":" + cfg.Port); err != nil {
