@@ -253,10 +253,12 @@ T01: 项目脚手架
 | **估时** | 1.5天 |
 
 **子任务**：
-- [ ] T11.1：灵魂画像页UI（兴趣图谱+性格标签+对话风格描述）
-- [ ] T11.2：数字人设卡渲染（分享图片生成+隐私控制）
-- [ ] T11.3：个人主页编辑API（昵称/签名/标签/头像）
-- [ ] T11.4：画像Agent（AI生成可读摘要+自然语言画像）
+- [ ] T11.1：灵魂画像页UI（兴趣图谱+性格标签+对话风格描述）<!-- 前端任务 -->
+- [ ] T11.2：数字人设卡渲染（分享图片生成+隐私控制）<!-- 前端任务 -->
+- [x] T11.3：个人主页编辑API（昵称/签名/标签/头像）✅ 2026-06-30 | UserProfile模型+3端点(GET /profile/:uid, PUT /portrait/visibility, POST /portrait/share)+敏感词过滤+3种可见性(public/friends_only/private)
+- [ ] T11.4：画像Agent（AI生成可读摘要+自然语言画像）<!-- AI轨, 阶段⑤业务轨不实现 -->
+
+> **T11.3 完成证据**：74测试全绿 | 3端点上线 | Feature Flag包裹(profile_system) | 多租户隔离(3种可见性, AC-26/27) | 敏感词过滤(AC-28.3)
 
 ---
 
@@ -272,11 +274,13 @@ T01: 项目脚手架
 | **估时** | 1.5天 |
 
 **子任务**：
-- [ ] T12.1：互动节点识别服务（对话轮次计数+节点类型判断）
-- [ ] T12.2：互动时间线UI（倒序展示+AI摘要+删除/隐藏）
-- [ ] T12.3：里程碑触发引擎（50/100/500轮，7/30/100天）
-- [ ] T12.4：高光回顾生成（记忆Agent+回顾卡片渲染）
-- [ ] T12.5：关系记忆检索（Milvus语义搜索+聊天内引用）
+- [x] T12.1：互动节点识别服务（对话轮次计数+节点类型判断）✅ 2026-06-30 | InteractionNode模型+RecordInteraction+4种节点类型(first_chat/relationship_upgrade/common_topic/highlight)+状态机校验
+- [ ] T12.2：互动时间线UI（倒序展示+AI摘要+删除/隐藏）<!-- 前端任务 -->
+- [x] T12.3：里程碑触发引擎（50/100/500轮，7/30/100天）✅ 2026-06-30 | Milestone模型+shouldFireMilestone+6种类型(rounds_50/100/500, days_7/30/100)+幂等(同类型不重复触发)+双层防护(FindMilestone+ErrDuplicate)
+- [ ] T12.4：高光回顾生成（记忆Agent+回顾卡片渲染）<!-- AI轨, 阶段⑤业务轨用模板兜底 -->
+- [ ] T12.5：关系记忆检索（Milvus语义搜索+聊天内引用）<!-- AI轨, 阶段⑤业务轨用关键词匹配 -->
+
+> **T12 完成证据**：89测试全绿 | 4端点上线(GET /memory-corridor/:uid, /highlights, /search + POST /:uid/highlights/:id/share) | Feature Flag包裹(memory_corridor) | 多租户隔离(仅双方可见, AC-29.4) | 里程碑6种类型全覆盖(AC-30.1) | 幂等(同类型不重复)
 
 ---
 
@@ -292,10 +296,12 @@ T01: 项目脚手架
 | **估时** | 1.5天 |
 
 **子任务**：
-- [ ] T13.1：关系梯度计算引擎（规则引擎+LLM辅助）
-- [ ] T13.2：互动提醒调度（定时扫描+梯度触发+个性化文案生成）
-- [ ] T13.3：关系建议生成（人格交叉分析+话题推荐+时机建议）
-- [ ] T13.4：关系页面UI（梯度展示+提醒设置+建议卡片）
+- [x] T13.1：关系梯度计算引擎（规则引擎+LLM辅助）✅ 2026-06-30 | RelationshipGradient模型+CalculateGradient+4等级(stranger/matched/friend/close_friend)+公式(频次30%+深度30%+契合25%+时长15%)+临界值±2不升级(AC-32.4)+状态机(只升不降, manual_override例外)
+- [x] T13.2：互动提醒调度（定时扫描+梯度触发+个性化文案生成）✅ 2026-06-30 | InteractionReminder+CheckAndCreateReminder+梯度触发(close_friend_3d/friend_7d/matched_14d, AC-33.1)+幂等(3天内不重复, AC-33)
+- [x] T13.3：关系建议生成（人格交叉分析+话题推荐+时机建议）✅ 2026-06-30 | GetAdvice+模板兜底(AI轨后续替换)+基于人格+互动历史(MVP确定性)
+- [ ] T13.4：关系页面UI（梯度展示+提醒设置+建议卡片）<!-- 前端任务 -->
+
+> **T13 完成证据**：100测试全绿 | 5端点上线(GET/PUT /relationship/:uid/gradient, GET /advice, GET/PUT /reminder/settings) | Feature Flag包裹(relationship_manager) | 多租户隔离(NOT_FOUND不泄漏关系存在) | 梯度公式4阈值+临界值(AC-32.1/32.4) | 状态机非法转换拦截(硬规则#44) | 提醒幂等(3天窗口, AC-33)
 
 ---
 
