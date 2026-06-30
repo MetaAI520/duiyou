@@ -213,10 +213,12 @@ T01: 项目脚手架
 | **估时** | 1.5天 |
 
 **子任务**：
-- [ ] T09.1：WebSocket长连接管理+消息路由
-- [ ] T09.2：IM消息存储+已读/未读+撤回
-- [ ] T09.3：AI辅助聊天（话题推荐/情绪感知/话术润色）
-- [ ] T09.4：聊天列表UI（Chat-First主入口）
+- [x] T09.1：WebSocket长连接管理+消息路由 ✅ 2026-06-30 | Hub+Client模式, JWT query param认证(ADR-005), 消息类型send/recall/read/typing
+- [x] T09.2：IM消息存储+已读/未读+撤回 ✅ 2026-06-30 | ChatService(发送/列表/撤回2min/已读), 状态机(硬规则#44), 多租户隔离
+- [ ] T09.3：AI辅助聊天（话题推荐/情绪感知/话术润色）<!-- AI轨, 阶段⑤业务轨不实现 -->
+- [ ] T09.4：聊天列表UI（Chat-First主入口）<!-- 前端任务 -->
+
+> **T09.1+T09.2 完成证据**：110测试全绿(go test ./...) | 6次原子提交(依赖+model+repo+service+HTTP handler+WS handler) | 6个端点上线(WSS /ws/chat + 5个HTTP) | Feature Flag包裹(chat_system) | 撤回2min窗口(AC-17.3) | 多租户隔离(硬规则#12) | 状态机非法转换拦截(硬规则#44)
 - [ ] T09.5：聊天界面UI（消息气泡+AI辅助提示+AI内容共创）
 
 ---

@@ -23,12 +23,19 @@ func main() {
 	flags.LoadFromEnv()
 	if gin.Mode() == gin.DebugMode {
 		flags.Set("user_system", true)
+		flags.Set("chat_system", true) // T09 聊天系统
 	}
 
 	// 依赖注入（MVP内存实现，生产环境替换为 PostgreSQL 实现）
 	userRepo := repository.NewMemoryUserRepo()
 	userSvc := service.NewUserService(userRepo, cfg.JWTSecret, cfg.JWTExpire)
 	userH := handler.New(userSvc, flags)
+
+	// 聊天系统依赖注入
+	chatRepo := repository.NewMemoryChatRepo()
+	chatSvc := service.NewChatService(chatRepo)
+	chatH := handler.NewChatHandler(chatSvc, flags)
+	chatWSH := handler.NewChatWSHandler(chatSvc, cfg.JWTSecret, flags)
 
 	r := gin.Default()
 
@@ -52,13 +59,23 @@ func main() {
 		authPub.POST("/login", userH.Login)
 	}
 
-	// 受保护路由（需JWT）：刷新Token + 个人主页
+	// WebSocket 端点（独立于 authSec，自身通过 query param token 认证，ADR-005）
+	r.GET("/api/v1/ws/chat", chatWSH.HandleWS)
+
+	// 受保护路由（需JWT）：刷新Token + 个人主页 + 聊天HTTP端点
 	authSec := r.Group("/api/v1")
 	authSec.Use(middleware.JWTAuth(cfg.JWTSecret))
 	{
 		authSec.POST("/auth/refresh", userH.Refresh)
 		authSec.GET("/profile", userH.GetProfile)
 		authSec.PUT("/profile", userH.UpdateProfile)
+
+		// T09 聊天系统 HTTP 端点（WebSocket 兜底）
+		authSec.POST("/messages", chatH.SendMessage)
+		authSec.GET("/conversations", chatH.ListConversations)
+		authSec.GET("/conversations/:id/messages", chatH.ListMessages)
+		authSec.DELETE("/messages/:id", chatH.RecallMessage)
+		authSec.PUT("/conversations/:id/read", chatH.MarkRead)
 	}
 
 	log.Printf("duiyou backend starting on :%s (mode=%s)", cfg.Port, gin.Mode())
