@@ -59,7 +59,7 @@ export function FeedAICuratedScreen({ isDark }: ScreenProps) {
         <span style={{ fontSize: 18, fontWeight: 700, color: text(isDark), flex: 1 }}>动态</span>
         <div style={{ display: "flex", borderRadius: 8, background: isDark ? "#1E1E25" : "#F1F3F5", overflow: "hidden" }}>
           {["推荐", "最新"].map((t, i) => (
-            <div key={t} style={{ padding: "5px 14px", background: i === 0 ? "#FF7A3D" : "transparent", cursor: "pointer" }}>
+            <div key={t} style={{ padding: "5px 14px", background: i === 0 ? "var(--primary)" : "transparent", cursor: "pointer" }}>
               <span style={{ fontSize: 13, color: i === 0 ? "#FFFFFF" : sub(isDark), fontWeight: i === 0 ? 600 : 400 }}>{t}</span>
             </div>
           ))}
@@ -67,9 +67,9 @@ export function FeedAICuratedScreen({ isDark }: ScreenProps) {
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, padding: "8px 12px", borderRadius: 9999, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.04)", border: "1px solid rgba(255,122,61,0.15)" }}>
-          <Sparkles size={14} color="#FF7A3D" />
-          <span style={{ fontSize: 12, color: "#FF7A3D" }}>基于你的兴趣标签，AI为你精选了 12 条动态</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, padding: "8px 12px", borderRadius: 9999, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.15)" }}>
+          <Sparkles size={14} color="var(--primary)" />
+          <span style={{ fontSize: 12, color: "var(--primary)" }}>基于你的兴趣标签，AI为你精选了 12 条动态</span>
         </div>
 
         <FeedCard isDark={isDark} author="小美" time="2小时前" content="今天爬了妙峰山，山顶的云雾真的太美了！推荐大家秋天去，红叶配云海简直绝了 🍁" likes={24} comments={8} hasImage />
@@ -80,7 +80,7 @@ export function FeedAICuratedScreen({ isDark }: ScreenProps) {
 
       {/* FAB */}
       <div style={{ position: "absolute", bottom: 90, right: 20 }}>
-        <div style={{ width: 52, height: 52, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(255,122,61,0.5)", cursor: "pointer" }}>
+        <div style={{ width: 52, height: 52, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(139,92,246,0.5)", cursor: "pointer" }}>
           <Plus size={24} color="#FFFFFF" />
         </div>
       </div>
@@ -96,7 +96,7 @@ export function FeedTimelineScreen({ isDark }: ScreenProps) {
         <span style={{ fontSize: 18, fontWeight: 700, color: text(isDark), flex: 1 }}>动态</span>
         <div style={{ display: "flex", borderRadius: 8, background: isDark ? "#1E1E25" : "#F1F3F5", overflow: "hidden" }}>
           {["推荐", "最新"].map((t, i) => (
-            <div key={t} style={{ padding: "5px 14px", background: i === 1 ? "#FF7A3D" : "transparent", cursor: "pointer" }}>
+            <div key={t} style={{ padding: "5px 14px", background: i === 1 ? "var(--primary)" : "transparent", cursor: "pointer" }}>
               <span style={{ fontSize: 13, color: i === 1 ? "#FFFFFF" : sub(isDark), fontWeight: i === 1 ? 600 : 400 }}>{t}</span>
             </div>
           ))}
@@ -114,7 +114,7 @@ export function FeedTimelineScreen({ isDark }: ScreenProps) {
       </div>
 
       <div style={{ position: "absolute", bottom: 90, right: 20 }}>
-        <div style={{ width: 52, height: 52, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(255,122,61,0.5)", cursor: "pointer" }}>
+        <div style={{ width: 52, height: 52, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(139,92,246,0.5)", cursor: "pointer" }}>
           <Plus size={24} color="#FFFFFF" />
         </div>
       </div>
@@ -137,7 +137,7 @@ export function FeedEmptyScreen({ isDark }: ScreenProps) {
           <div style={{ fontSize: 18, fontWeight: 700, color: text(isDark) }}>暂无动态</div>
           <div style={{ fontSize: 14, color: sub(isDark), marginTop: 6, lineHeight: 1.5 }}>先去发现一些新朋友，他们的动态会出现在这里</div>
         </div>
-        <div style={{ height: 44, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", padding: "0 24px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+        <div style={{ height: 44, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", padding: "0 24px", display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
           <span style={{ fontSize: 15, fontWeight: 600, color: "#FFFFFF" }}>去发现新朋友</span>
         </div>
       </div>
@@ -157,7 +157,7 @@ export function PostCreateScreen({ isDark }: ScreenProps) {
             <span style={{ fontSize: 14, color: sub(isDark) }}>取消</span>
           </div>
           <span style={{ fontSize: 16, fontWeight: 700, color: text(isDark) }}>发布动态</span>
-          <div style={{ height: 36, borderRadius: 8, padding: "0 14px", display: "flex", alignItems: "center", background: "#FF7A3D", cursor: "pointer" }}>
+          <div style={{ height: 36, borderRadius: 8, padding: "0 14px", display: "flex", alignItems: "center", background: "var(--primary)", cursor: "pointer" }}>
             <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>发布</span>
           </div>
         </div>
@@ -186,9 +186,9 @@ export function PostCreateScreen({ isDark }: ScreenProps) {
         </div>
 
         {/* AI co-create */}
-        <div style={{ height: 44, borderRadius: 10, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.05)", border: "1px solid rgba(255,122,61,0.2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
-          <Sparkles size={16} color="#FF7A3D" />
-          <span style={{ fontSize: 13, color: "#FF7A3D", fontWeight: 500 }}>✨ AI共创内容</span>
+        <div style={{ height: 44, borderRadius: 10, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.05)", border: "1px solid rgba(139,92,246,0.2)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
+          <Sparkles size={16} color="var(--primary)" />
+          <span style={{ fontSize: 13, color: "var(--primary)", fontWeight: 500 }}>✨ AI共创内容</span>
         </div>
       </div>
     </div>
@@ -221,7 +221,7 @@ export function PostDetailScreen({ isDark }: ScreenProps) {
           </div>
           <div style={{ display: "flex", gap: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Heart size={18} color="#FF4D8D" fill="#FF4D8D" />
+              <Heart size={18} color="var(--brand-700)" fill="var(--brand-700)" />
               <span style={{ fontSize: 14, color: text(isDark) }}>24</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -255,7 +255,7 @@ export function PostDetailScreen({ isDark }: ScreenProps) {
         <div style={{ flex: 1, height: 40, borderRadius: 20, background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", paddingLeft: 14 }}>
           <span style={{ fontSize: 14, color: sub(isDark) }}>写评论...</span>
         </div>
-        <div style={{ width: 40, height: 40, borderRadius: 9999, background: "#FF7A3D", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 40, height: 40, borderRadius: 9999, background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <span style={{ color: "#FFFFFF", fontSize: 18 }}>↑</span>
         </div>
       </div>
@@ -279,13 +279,13 @@ export function AICoCreateScreen({ isDark }: ScreenProps) {
               key={label}
               style={{
                 flex: 1, borderRadius: 12, padding: "14px 8px",
-                background: i === 0 ? (isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)") : (isDark ? "#1E1E25" : "#F1F3F5"),
-                border: `${i === 0 ? 2 : 1}px solid ${i === 0 ? "#FF7A3D" : border(isDark)}`,
+                background: i === 0 ? (isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)") : (isDark ? "#1E1E25" : "#F1F3F5"),
+                border: `${i === 0 ? 2 : 1}px solid ${i === 0 ? "var(--primary)" : border(isDark)}`,
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 6, cursor: "pointer",
               }}
             >
               <span style={{ fontSize: 24 }}>{emoji}</span>
-              <span style={{ fontSize: 12, color: i === 0 ? "#FF7A3D" : sub(isDark) }}>{label}</span>
+              <span style={{ fontSize: 12, color: i === 0 ? "var(--primary)" : sub(isDark) }}>{label}</span>
             </div>
           ))}
         </div>
@@ -293,8 +293,8 @@ export function AICoCreateScreen({ isDark }: ScreenProps) {
         {/* Generated preview */}
         <div style={{ borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "14px 16px", marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-            <Sparkles size={14} color="#FF7A3D" />
-            <span style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600 }}>AI生成预览</span>
+            <Sparkles size={14} color="var(--primary)" />
+            <span style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600 }}>AI生成预览</span>
           </div>
           <div style={{ fontSize: 14, color: isDark ? "#D8D8E0" : "#495057", lineHeight: 1.6 }}>
             作为一个游戏玩家和爬山爱好者，你有没有想过把这两件事结合：在爬山的路上想象自己在打野外副本，路过的每块石头都是关卡BOSS 😂
@@ -306,13 +306,13 @@ export function AICoCreateScreen({ isDark }: ScreenProps) {
         </div>
 
         <div style={{ display: "flex", gap: 6, marginBottom: 16, alignItems: "center" }}>
-          <div style={{ borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", padding: "3px 10px" }}>
+          <div style={{ borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", padding: "3px 10px" }}>
             <span style={{ fontSize: 10, fontWeight: 700, color: "#FFFFFF" }}>✨ AI生成</span>
           </div>
           <span style={{ fontSize: 11, color: sub(isDark) }}>将在发布时标注AI标识</span>
         </div>
 
-        <div style={{ height: 44, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+        <div style={{ height: 44, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>发布到动态</span>
         </div>
       </div>

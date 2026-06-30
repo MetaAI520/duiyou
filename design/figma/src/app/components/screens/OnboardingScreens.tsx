@@ -19,7 +19,7 @@ function PrimaryBtn({ label, gradient }: { label: string; gradient?: boolean }) 
       style={{
         height: 52,
         borderRadius: 12,
-        background: gradient ? "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)" : "#FF7A3D",
+        background: gradient ? "var(--brand-gradient)" : "var(--primary)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -51,12 +51,12 @@ function SecondaryBtn({ label, isDark }: { label: string; isDark: boolean }) {
 }
 
 export function SplashScreen({ isDark }: ScreenProps) {
-  const bgColor = isDark ? "#0A0A0C" : "#FFF4EB";
+  const bgColor = isDark ? "#0A0A0C" : "var(--brand-50)";
   return (
     <div style={{ height: "100%", background: bgColor, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden" }}>
       <StatusBar isDark={isDark} />
       {/* Background glow */}
-      <div style={{ position: "absolute", top: "20%", left: "50%", transform: "translateX(-50%)", width: 300, height: 300, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,122,61,0.25) 0%, rgba(255,77,141,0.1) 50%, transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: "20%", left: "50%", transform: "translateX(-50%)", width: 300, height: 300, borderRadius: "50%", background: "radial-gradient(circle, rgba(139,92,246,0.25) 0%, rgba(124,58,237,0.1) 50%, transparent 70%)", pointerEvents: "none" }} />
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: "0 32px" }}>
         {/* Logo */}
@@ -65,11 +65,11 @@ export function SplashScreen({ isDark }: ScreenProps) {
             width: 100,
             height: 100,
             borderRadius: 28,
-            background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+            background: "var(--brand-gradient)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 20px 60px rgba(255,122,61,0.4)",
+            boxShadow: "0 20px 60px rgba(139,92,246,0.4)",
           }}
         >
           <span style={{ fontSize: 48 }}>🤝</span>
@@ -84,19 +84,19 @@ export function SplashScreen({ isDark }: ScreenProps) {
         <div
           style={{
             borderRadius: 9999,
-            background: isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.1)",
-            border: "1px solid rgba(255,122,61,0.3)",
+            background: isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.1)",
+            border: "1px solid rgba(139,92,246,0.3)",
             padding: "6px 16px",
           }}
         >
-          <span style={{ fontSize: 13, color: "#FF7A3D", fontWeight: 500 }}>✨ AI原生社交</span>
+          <span style={{ fontSize: 13, color: "var(--primary)", fontWeight: 500 }}>✨ AI原生社交</span>
         </div>
       </div>
 
       {/* Loading indicator */}
       <div style={{ paddingBottom: 60, display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
         <div style={{ width: 200, height: 2, borderRadius: 1, background: isDark ? "#1E1E25" : "#E9ECEF", overflow: "hidden" }}>
-          <div style={{ width: "70%", height: "100%", borderRadius: 1, background: "linear-gradient(90deg, #FF7A3D, #FF4D8D)" }} />
+          <div style={{ width: "70%", height: "100%", borderRadius: 1, background: "var(--brand-gradient)" }} />
         </div>
         <div style={{ fontSize: 12, color: sub(isDark) }}>AI正在准备...</div>
       </div>
@@ -121,7 +121,7 @@ export function LoginScreen({ isDark }: ScreenProps) {
             <div style={{ width: 72, height: 52, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", border: `1px solid ${border(isDark)}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <span style={{ fontSize: 14, color: text(isDark), fontWeight: 500 }}>+86</span>
             </div>
-            <div style={{ flex: 1, height: 52, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", border: `2px solid #FF7A3D`, display: "flex", alignItems: "center", paddingLeft: 16 }}>
+            <div style={{ flex: 1, height: 52, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", border: `2px solid var(--primary)`, display: "flex", alignItems: "center", paddingLeft: 16 }}>
               <Phone size={16} color="#7C7C88" />
               <span style={{ fontSize: 15, color: isDark ? "#D8D8E0" : "#495057", marginLeft: 10 }}>138 0000 0000</span>
             </div>
@@ -132,8 +132,8 @@ export function LoginScreen({ isDark }: ScreenProps) {
             <div style={{ flex: 1, height: 52, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", border: `1px solid ${border(isDark)}`, display: "flex", alignItems: "center", paddingLeft: 16 }}>
               <span style={{ fontSize: 15, color: sub(isDark) }}>请输入验证码</span>
             </div>
-            <div style={{ height: 52, borderRadius: 12, background: "rgba(255,122,61,0.12)", border: "1px solid rgba(255,122,61,0.3)", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontSize: 14, color: "#FF7A3D", fontWeight: 600, whiteSpace: "nowrap" }}>发送验证码</span>
+            <div style={{ height: 52, borderRadius: 12, background: "rgba(139,92,246,0.12)", border: "1px solid rgba(139,92,246,0.3)", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ fontSize: 14, color: "var(--primary)", fontWeight: 600, whiteSpace: "nowrap" }}>发送验证码</span>
             </div>
           </div>
         </div>
@@ -157,9 +157,9 @@ export function LoginScreen({ isDark }: ScreenProps) {
       {/* Privacy */}
       <div style={{ padding: "16px 24px 40px", textAlign: "center" }}>
         <span style={{ fontSize: 12, color: sub(isDark) }}>登录即代表同意 </span>
-        <span style={{ fontSize: 12, color: "#FF7A3D" }}>《用户协议》</span>
+        <span style={{ fontSize: 12, color: "var(--primary)" }}>《用户协议》</span>
         <span style={{ fontSize: 12, color: sub(isDark) }}> 和 </span>
-        <span style={{ fontSize: 12, color: "#FF7A3D" }}>《隐私政策》</span>
+        <span style={{ fontSize: 12, color: "var(--primary)" }}>《隐私政策》</span>
       </div>
     </div>
   );
@@ -198,8 +198,8 @@ export function AgeVerificationScreen({ isDark }: ScreenProps) {
               </div>
             ))}
           </div>
-          <div style={{ height: 40, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.06)", borderTop: `1px solid ${border(isDark)}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ height: 36, width: "90%", borderRadius: 8, background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)", border: `1px solid rgba(255,122,61,0.2)` }} />
+          <div style={{ height: 40, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.06)", borderTop: `1px solid ${border(isDark)}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ height: 36, width: "90%", borderRadius: 8, background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)", border: `1px solid rgba(139,92,246,0.2)` }} />
           </div>
         </div>
 
@@ -211,7 +211,7 @@ export function AgeVerificationScreen({ isDark }: ScreenProps) {
         <PrimaryBtn label="确认，我已满18岁" />
         <div style={{ textAlign: "center" }}>
           <span style={{ fontSize: 13, color: sub(isDark) }}>未满18岁？</span>
-          <span style={{ fontSize: 13, color: "#FF7A3D" }}> 切换青少年模式</span>
+          <span style={{ fontSize: 13, color: "var(--primary)" }}> 切换青少年模式</span>
         </div>
       </div>
     </div>
@@ -229,11 +229,11 @@ export function AICompanionIntroScreen({ isDark }: ScreenProps) {
             width: 140,
             height: 140,
             borderRadius: 9999,
-            background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+            background: "var(--brand-gradient)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 0 0 12px rgba(255,122,61,0.1), 0 0 0 24px rgba(255,122,61,0.05)",
+            boxShadow: "0 0 0 12px rgba(139,92,246,0.1), 0 0 0 24px rgba(139,92,246,0.05)",
           }}>
             <span style={{ fontSize: 64 }}>🤖</span>
           </div>
@@ -257,7 +257,7 @@ export function AICompanionIntroScreen({ isDark }: ScreenProps) {
         <div style={{ textAlign: "center", gap: 12, display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 26, fontWeight: 800, color: text(isDark), letterSpacing: -0.6 }}>你好！</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: text(isDark), letterSpacing: -0.4 }}>
-            我是你的 <span style={{ background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>AI队友</span>
+            我是你的 <span style={{ background: "linear-gradient(135deg, var(--primary), var(--brand-700))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>AI队友</span>
           </div>
           <div style={{ fontSize: 15, color: sub(isDark), lineHeight: 1.6, maxWidth: 280 }}>
             我会通过聊天了解你，帮你找到最契合的伙伴，在你们相遇前帮你"破冰"
@@ -303,7 +303,7 @@ export function AIConversationFlowScreen({ isDark }: ScreenProps) {
       {/* TopNav */}
       <div style={{ height: 44, display: "flex", alignItems: "center", justifyContent: "center", borderBottom: `1px solid ${border(isDark)}`, padding: "0 16px", position: "relative" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px rgba(255,122,61,0.3)" }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px rgba(139,92,246,0.3)" }}>
             <span style={{ fontSize: 16 }}>🤖</span>
           </div>
           <div>
@@ -313,13 +313,13 @@ export function AIConversationFlowScreen({ isDark }: ScreenProps) {
         </div>
         {/* Progress */}
         <div style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)" }}>
-          <div style={{ fontSize: 11, color: "#FF7A3D", fontWeight: 600 }}>R5/10</div>
+          <div style={{ fontSize: 11, color: "var(--primary)", fontWeight: 600 }}>R5/10</div>
         </div>
       </div>
 
       {/* Progress bar */}
       <div style={{ height: 3, background: isDark ? "#1E1E25" : "#E9ECEF" }}>
-        <div style={{ width: "50%", height: "100%", background: "linear-gradient(90deg, #FF7A3D, #FF4D8D)" }} />
+        <div style={{ width: "50%", height: "100%", background: "var(--brand-gradient)" }} />
       </div>
 
       {/* Messages */}
@@ -332,10 +332,10 @@ export function AIConversationFlowScreen({ isDark }: ScreenProps) {
         ))}
         {/* Typing indicator */}
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 8 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <span style={{ fontSize: 14 }}>🤖</span>
           </div>
-          <div style={{ borderRadius: "4px 18px 18px 18px", padding: "12px 14px", background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", gap: 4 }}>
+          <div style={{ borderRadius: "4px 18px 18px 18px", padding: "12px 14px", background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", gap: 4 }}>
             {[0,1,2].map(i => (
               <div key={i} style={{ width: 6, height: 6, borderRadius: 9999, background: "rgba(255,255,255,0.8)", animation: "bounce 1s infinite", animationDelay: `${i*0.15}s` }} />
             ))}
@@ -348,7 +348,7 @@ export function AIConversationFlowScreen({ isDark }: ScreenProps) {
         <div style={{ flex: 1, minHeight: 44, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", padding: "0 14px" }}>
           <span style={{ fontSize: 14, color: sub(isDark) }}>说说你自己吧...</span>
         </div>
-        <div style={{ width: 44, height: 44, borderRadius: 9999, background: "#FF7A3D", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 44, height: 44, borderRadius: 9999, background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <ChevronRight size={20} color="#FFFFFF" />
         </div>
       </div>
@@ -378,10 +378,10 @@ export function PersonaRevealScreen({ isDark }: ScreenProps) {
 
         {/* Persona card */}
         <div style={{ margin: "0 16px", borderRadius: 20, background: card(isDark), border: `1px solid ${border(isDark)}`, overflow: "hidden", boxShadow: isDark ? "0 4px 24px rgba(0,0,0,0.4)" : "0 4px 24px rgba(0,0,0,0.06)" }}>
-          <div style={{ height: 4, background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)" }} />
+          <div style={{ height: 4, background: "var(--brand-gradient)" }} />
           <div style={{ padding: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
-              <div style={{ width: 64, height: 64, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 3px rgba(255,122,61,0.3)" }}>
+              <div style={{ width: 64, height: 64, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 3px rgba(139,92,246,0.3)" }}>
                 <span style={{ fontSize: 28 }}>🦊</span>
               </div>
               <div>
@@ -400,9 +400,9 @@ export function PersonaRevealScreen({ isDark }: ScreenProps) {
                 <div key={d.label} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
                   <div style={{ width: 60, fontSize: 12, color: sub(isDark), textAlign: "right" }}>{d.label}</div>
                   <div style={{ flex: 1, height: 6, borderRadius: 3, background: isDark ? "#2A2A33" : "#E9ECEF", overflow: "hidden" }}>
-                    <div style={{ width: `${d.value}%`, height: "100%", borderRadius: 3, background: "linear-gradient(90deg, #FF7A3D, #FF4D8D)" }} />
+                    <div style={{ width: `${d.value}%`, height: "100%", borderRadius: 3, background: "var(--brand-gradient)" }} />
                   </div>
-                  <div style={{ width: 28, fontSize: 12, fontWeight: 600, color: "#FF7A3D" }}>{d.value}</div>
+                  <div style={{ width: 28, fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>{d.value}</div>
                 </div>
               ))}
             </div>
@@ -410,8 +410,8 @@ export function PersonaRevealScreen({ isDark }: ScreenProps) {
             {/* Tags */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {["游戏玩家", "策略思维", "重视陪伴", "喜欢挑战", "社交活跃"].map(tag => (
-                <div key={tag} style={{ borderRadius: 4, background: isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)", border: "1px solid rgba(255,122,61,0.25)", padding: "3px 10px" }}>
-                  <span style={{ fontSize: 12, color: "#FF7A3D" }}>{tag}</span>
+                <div key={tag} style={{ borderRadius: 4, background: isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.25)", padding: "3px 10px" }}>
+                  <span style={{ fontSize: 12, color: "var(--primary)" }}>{tag}</span>
                 </div>
               ))}
             </div>
@@ -451,7 +451,7 @@ export function PersonaEditScreen({ isDark }: ScreenProps) {
       <StatusBar isDark={isDark} />
       <div style={{ height: 44, display: "flex", alignItems: "center", paddingLeft: 16, paddingRight: 16, borderBottom: `1px solid ${border(isDark)}` }}>
         <span style={{ fontSize: 17, fontWeight: 600, color: text(isDark), flex: 1, textAlign: "center" }}>编辑画像</span>
-        <div style={{ borderRadius: 8, background: "#FF7A3D", padding: "6px 14px" }}>
+        <div style={{ borderRadius: 8, background: "var(--primary)", padding: "6px 14px" }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>保存</span>
         </div>
       </div>
@@ -474,8 +474,8 @@ export function PersonaEditScreen({ isDark }: ScreenProps) {
                     key={tag}
                     style={{
                       borderRadius: 4,
-                      background: isActive ? (isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)") : "transparent",
-                      border: `1.5px solid ${isActive ? "#FF7A3D" : (isDark ? "#3A3A45" : "#DEE2E6")}`,
+                      background: isActive ? (isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)") : "transparent",
+                      border: `1.5px solid ${isActive ? "var(--primary)" : (isDark ? "#3A3A45" : "#DEE2E6")}`,
                       padding: "6px 12px",
                       cursor: "pointer",
                       display: "flex",
@@ -483,9 +483,9 @@ export function PersonaEditScreen({ isDark }: ScreenProps) {
                       gap: 6,
                     }}
                   >
-                    <span style={{ fontSize: 13, color: isActive ? "#FF7A3D" : sub(isDark) }}>{tag}</span>
+                    <span style={{ fontSize: 13, color: isActive ? "var(--primary)" : sub(isDark) }}>{tag}</span>
                     {t?.confidence && (
-                      <span style={{ fontSize: 10, color: isActive ? "rgba(255,122,61,0.7)" : sub(isDark) }}>{Math.round((t.confidence || 0) * 100)}%</span>
+                      <span style={{ fontSize: 10, color: isActive ? "rgba(139,92,246,0.7)" : sub(isDark) }}>{Math.round((t.confidence || 0) * 100)}%</span>
                     )}
                   </div>
                 );
@@ -499,12 +499,12 @@ export function PersonaEditScreen({ isDark }: ScreenProps) {
         ))}
 
         {/* AI suggestions */}
-        <div style={{ borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.04)", border: "1px solid rgba(255,122,61,0.2)", padding: 16 }}>
-          <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 10 }}>✨ AI推荐标签（基于你的对话）</div>
+        <div style={{ borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.2)", padding: 16 }}>
+          <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 10 }}>✨ AI推荐标签（基于你的对话）</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {["竞技控", "团队合作", "深夜聊天者"].map(tag => (
-              <div key={tag} style={{ borderRadius: 4, border: "1.5px dashed rgba(255,122,61,0.5)", padding: "5px 10px", cursor: "pointer" }}>
-                <span style={{ fontSize: 12, color: "rgba(255,122,61,0.8)" }}>+ {tag}</span>
+              <div key={tag} style={{ borderRadius: 4, border: "1.5px dashed rgba(139,92,246,0.5)", padding: "5px 10px", cursor: "pointer" }}>
+                <span style={{ fontSize: 12, color: "rgba(139,92,246,0.8)" }}>+ {tag}</span>
               </div>
             ))}
           </div>
@@ -529,7 +529,7 @@ export function MatchUnlockedScreen({ isDark }: ScreenProps) {
                 width: 6,
                 height: 6,
                 borderRadius: 9999,
-                background: ["#FF7A3D", "#FF4D8D", "#2BD171", "#4DABF7", "#FBB040"][i % 5],
+                background: ["var(--primary)", "var(--brand-700)", "#2BD171", "#4DABF7", "#FBB040"][i % 5],
                 top: `${50 + 60 * Math.sin((i / 12) * Math.PI * 2)}%`,
                 left: `${50 + 60 * Math.cos((i / 12) * Math.PI * 2)}%`,
                 transform: "translate(-50%,-50%)",
@@ -541,11 +541,11 @@ export function MatchUnlockedScreen({ isDark }: ScreenProps) {
             width: 120,
             height: 120,
             borderRadius: 9999,
-            background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+            background: "var(--brand-gradient)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 0 0 16px rgba(255,122,61,0.1), 0 0 0 32px rgba(255,122,61,0.05)",
+            boxShadow: "0 0 0 16px rgba(139,92,246,0.1), 0 0 0 32px rgba(139,92,246,0.05)",
           }}>
             <Check size={52} color="#FFFFFF" strokeWidth={2.5} />
           </div>
@@ -562,7 +562,7 @@ export function MatchUnlockedScreen({ isDark }: ScreenProps) {
         <div style={{ display: "flex", gap: 20, width: "100%" }}>
           {[{ num: "128", label: "人格维度" }, { num: "10", label: "对话轮次" }, { num: "92%", label: "置信度" }].map(s => (
             <div key={s.label} style={{ flex: 1, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "16px 8px", textAlign: "center" }}>
-              <div style={{ fontSize: 22, fontWeight: 800, color: "#FF7A3D" }}>{s.num}</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: "var(--primary)" }}>{s.num}</div>
               <div style={{ fontSize: 11, color: sub(isDark), marginTop: 2 }}>{s.label}</div>
             </div>
           ))}

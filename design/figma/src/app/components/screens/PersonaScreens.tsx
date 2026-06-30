@@ -46,11 +46,11 @@ export function PersonaOverviewScreen({ isDark }: ScreenProps) {
               <RadarChart data={radarData}>
                 <PolarGrid stroke={isDark ? "#2A2A33" : "#DEE2E6"} />
                 <PolarAngleAxis dataKey="subject" tick={{ fill: isDark ? "#7C7C88" : "#868E96", fontSize: 11 }} />
-                <Radar name="画像" dataKey="A" stroke="#FF7A3D" fill="url(#radarGrad)" fillOpacity={0.4} strokeWidth={2} />
+                <Radar name="画像" dataKey="A" stroke="var(--primary)" fill="url(#radarGrad)" fillOpacity={0.4} strokeWidth={2} />
                 <defs>
                   <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#FF7A3D" />
-                    <stop offset="100%" stopColor="#FF4D8D" />
+                    <stop offset="0%" stopColor="var(--primary)" />
+                    <stop offset="100%" stopColor="var(--brand-700)" />
                   </linearGradient>
                 </defs>
               </RadarChart>
@@ -67,19 +67,19 @@ export function PersonaOverviewScreen({ isDark }: ScreenProps) {
                 key={tag}
                 style={{
                   borderRadius: 4, padding: "5px 12px",
-                  background: i < 3 ? (isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)") : (isDark ? "#1E1E25" : "#F1F3F5"),
-                  border: `1px solid ${i < 3 ? "rgba(255,122,61,0.3)" : border(isDark)}`,
+                  background: i < 3 ? (isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)") : (isDark ? "#1E1E25" : "#F1F3F5"),
+                  border: `1px solid ${i < 3 ? "rgba(139,92,246,0.3)" : border(isDark)}`,
                 }}
               >
-                <span style={{ fontSize: 12, color: i < 3 ? "#FF7A3D" : sub(isDark) }}>{tag}</span>
+                <span style={{ fontSize: 12, color: i < 3 ? "var(--primary)" : sub(isDark) }}>{tag}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* AI summary */}
-        <div style={{ margin: "0 16px 24px", borderRadius: 16, background: isDark ? "rgba(255,122,61,0.06)" : "rgba(255,122,61,0.03)", border: "1px solid rgba(255,122,61,0.15)", padding: 16 }}>
-          <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 8 }}>✨ AI画像摘要</div>
+        <div style={{ margin: "0 16px 24px", borderRadius: 16, background: isDark ? "rgba(139,92,246,0.06)" : "rgba(139,92,246,0.03)", border: "1px solid rgba(139,92,246,0.15)", padding: 16 }}>
+          <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 8 }}>✨ AI画像摘要</div>
           <div style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057", lineHeight: 1.7 }}>
             你是一个充满好奇心、重视陪伴感的探索者。在竞争中找到协作的乐趣，追求有深度的真实连接。你的思维灵活而直觉敏锐，善于在复杂局面中找到最优路径。
           </div>
@@ -91,8 +91,8 @@ export function PersonaOverviewScreen({ isDark }: ScreenProps) {
 
 export function PersonalityVectorScreen({ isDark }: ScreenProps) {
   const vectors = [
-    { dim: "兴趣·游戏", val: 88, conf: "高", color: "#FF7A3D" },
-    { dim: "性格·外向", val: 71, conf: "中", color: "#FF4D8D" },
+    { dim: "兴趣·游戏", val: 88, conf: "高", color: "var(--primary)" },
+    { dim: "性格·外向", val: 71, conf: "中", color: "var(--brand-700)" },
     { dim: "价值·协作", val: 85, conf: "高", color: "#2BD171" },
     { dim: "习惯·夜型", val: 78, conf: "高", color: "#4DABF7" },
     { dim: "情感·稳定", val: 74, conf: "中", color: "#FBB040" },
@@ -109,8 +109,8 @@ export function PersonalityVectorScreen({ isDark }: ScreenProps) {
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
-        <div style={{ borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.04)", border: "1px solid rgba(255,122,61,0.2)", padding: "10px 14px", marginBottom: 16 }}>
-          <span style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057" }}>✨ 展示前8维，总计128维向量已构建完成。AI置信度整体 <span style={{ fontWeight: 700, color: "#FF7A3D" }}>92%</span></span>
+        <div style={{ borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.2)", padding: "10px 14px", marginBottom: 16 }}>
+          <span style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057" }}>✨ 展示前8维，总计128维向量已构建完成。AI置信度整体 <span style={{ fontWeight: 700, color: "var(--primary)" }}>92%</span></span>
         </div>
 
         {/* Radar */}
@@ -120,7 +120,7 @@ export function PersonalityVectorScreen({ isDark }: ScreenProps) {
               <RadarChart data={radarData}>
                 <PolarGrid stroke={isDark ? "#2A2A33" : "#DEE2E6"} />
                 <PolarAngleAxis dataKey="subject" tick={{ fill: isDark ? "#7C7C88" : "#868E96", fontSize: 10 }} />
-                <Radar dataKey="A" stroke="#FF7A3D" fill="#FF7A3D" fillOpacity={0.25} strokeWidth={2} />
+                <Radar dataKey="A" stroke="var(--primary)" fill="var(--primary)" fillOpacity={0.25} strokeWidth={2} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -169,7 +169,7 @@ export function PersonaTimelineScreen({ isDark }: ScreenProps) {
           <div key={e.date} style={{ display: "flex", gap: 14, marginBottom: 0 }}>
             {/* Timeline line */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 20 }}>
-              <div style={{ width: 12, height: 12, borderRadius: 9999, background: i === 0 ? "#FF7A3D" : (isDark ? "#3A3A45" : "#DEE2E6"), border: `2px solid ${i === 0 ? "rgba(255,122,61,0.4)" : "transparent"}`, flexShrink: 0 }} />
+              <div style={{ width: 12, height: 12, borderRadius: 9999, background: i === 0 ? "var(--primary)" : (isDark ? "#3A3A45" : "#DEE2E6"), border: `2px solid ${i === 0 ? "rgba(139,92,246,0.4)" : "transparent"}`, flexShrink: 0 }} />
               {i < events.length - 1 && <div style={{ width: 2, flex: 1, background: isDark ? "#2A2A33" : "#E9ECEF", minHeight: 40 }} />}
             </div>
 
@@ -197,7 +197,7 @@ export function PersonaTimelineScreen({ isDark }: ScreenProps) {
 
 export function MemoryLayersScreen({ isDark }: ScreenProps) {
   const layers = [
-    { name: "工作记忆", emoji: "⚡", desc: "当前对话上下文（约24小时）", count: 3, color: "#FF7A3D", open: true },
+    { name: "工作记忆", emoji: "⚡", desc: "当前对话上下文（约24小时）", count: 3, color: "var(--primary)", open: true },
     { name: "短期记忆", emoji: "🔥", desc: "近2周的互动摘要", count: 12, color: "#FBB040", open: true },
     { name: "长期记忆", emoji: "💎", desc: "稳定的人格特征与偏好", count: 47, color: "#2BD171", open: false },
     { name: "情景记忆", emoji: "🎬", desc: "重要时刻的情感印记", count: 8, color: "#4DABF7", open: false },
@@ -259,7 +259,7 @@ export function EditPersonaScreen({ isDark }: ScreenProps) {
       <StatusBar isDark={isDark} />
       <div style={{ height: 44, display: "flex", alignItems: "center", padding: "0 16px", borderBottom: `1px solid ${border(isDark)}` }}>
         <span style={{ fontSize: 17, fontWeight: 600, color: text(isDark), flex: 1, textAlign: "center" }}>编辑画像</span>
-        <div style={{ borderRadius: 8, background: "#FF7A3D", padding: "6px 14px", cursor: "pointer" }}>
+        <div style={{ borderRadius: 8, background: "var(--primary)", padding: "6px 14px", cursor: "pointer" }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>保存</span>
         </div>
       </div>
@@ -274,13 +274,13 @@ export function EditPersonaScreen({ isDark }: ScreenProps) {
                   key={t}
                   style={{
                     borderRadius: 4, padding: "6px 12px", cursor: "pointer",
-                    background: on ? (isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)") : "transparent",
-                    border: `1.5px solid ${on ? "#FF7A3D" : (isDark ? "#3A3A45" : "#DEE2E6")}`,
+                    background: on ? (isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)") : "transparent",
+                    border: `1.5px solid ${on ? "var(--primary)" : (isDark ? "#3A3A45" : "#DEE2E6")}`,
                     display: "flex", alignItems: "center", gap: 6,
                   }}
                 >
-                  {on ? <Minus size={12} color="#FF7A3D" /> : <Plus size={12} color={sub(isDark)} />}
-                  <span style={{ fontSize: 13, color: on ? "#FF7A3D" : sub(isDark) }}>{t}</span>
+                  {on ? <Minus size={12} color="var(--primary)" /> : <Plus size={12} color={sub(isDark)} />}
+                  <span style={{ fontSize: 13, color: on ? "var(--primary)" : sub(isDark) }}>{t}</span>
                 </div>
               ))}
               <div style={{ borderRadius: 4, border: `1.5px dashed ${isDark ? "#3A3A45" : "#DEE2E6"}`, padding: "6px 12px", cursor: "pointer" }}>
@@ -290,12 +290,12 @@ export function EditPersonaScreen({ isDark }: ScreenProps) {
           </div>
         ))}
 
-        <div style={{ borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.04)", border: "1px solid rgba(255,122,61,0.2)", padding: 16 }}>
-          <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 10 }}>✨ AI推荐标签（根据你的对话行为）</div>
+        <div style={{ borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.2)", padding: 16 }}>
+          <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 10 }}>✨ AI推荐标签（根据你的对话行为）</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {["深夜聊天者", "团队领导者", "分析型决策"].map(tag => (
-              <div key={tag} style={{ borderRadius: 4, border: "1.5px dashed rgba(255,122,61,0.4)", padding: "5px 10px", cursor: "pointer" }}>
-                <span style={{ fontSize: 12, color: "rgba(255,122,61,0.8)" }}>+ {tag}</span>
+              <div key={tag} style={{ borderRadius: 4, border: "1.5px dashed rgba(139,92,246,0.4)", padding: "5px 10px", cursor: "pointer" }}>
+                <span style={{ fontSize: 12, color: "rgba(139,92,246,0.8)" }}>+ {tag}</span>
               </div>
             ))}
           </div>
@@ -340,7 +340,7 @@ export function AIOperationLogScreen({ isDark }: ScreenProps) {
             <div style={{ flex: 1 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
                 <div style={{ borderRadius: 4, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "2px 8px" }}>
-                  <span style={{ fontSize: 11, color: "#FF7A3D" }}>{log.type}</span>
+                  <span style={{ fontSize: 11, color: "var(--primary)" }}>{log.type}</span>
                 </div>
                 <span style={{ fontSize: 11, color: sub(isDark) }}>{log.time}</span>
               </div>

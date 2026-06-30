@@ -35,7 +35,7 @@ export function ChatBubble({ type, isDark, children, time, showAIBadge, showAIHi
       <div
         style={{
           borderRadius: 16,
-          background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+          background: "var(--brand-gradient)",
           padding: "12px 16px",
           margin: "8px 0",
           display: "flex",
@@ -77,7 +77,7 @@ export function ChatBubble({ type, isDark, children, time, showAIBadge, showAIHi
           boxShadow: isDark ? "0 2px 8px rgba(0,0,0,0.4)" : "0 2px 8px rgba(0,0,0,0.06)",
         }}
       >
-        <div style={{ height: 2, background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)" }} />
+        <div style={{ height: 2, background: "var(--brand-gradient)" }} />
         <div style={{ padding: "14px 16px" }}>{children}</div>
       </div>
     );
@@ -91,21 +91,21 @@ export function ChatBubble({ type, isDark, children, time, showAIBadge, showAIHi
 
   if (type === "ai-companion") {
     bubbleStyle = {
-      background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+      background: "var(--brand-gradient)",
       color: "#FFFFFF",
     };
     borderRadius = "4px 18px 18px 18px";
   } else if (type === "ai-avatar") {
     bubbleStyle = {
-      background: isDark ? "rgba(255,122,61,0.18)" : "rgba(255,122,61,0.12)",
-      border: "1px solid rgba(255,122,61,0.3)",
+      background: isDark ? "rgba(139,92,246,0.18)" : "rgba(139,92,246,0.12)",
+      border: "1px solid rgba(139,92,246,0.3)",
       color: isDark ? "#FFFFFF" : "#212529",
       backdropFilter: "blur(8px)",
     };
     borderRadius = "4px 18px 18px 18px";
   } else if (type === "self") {
     bubbleStyle = {
-      background: "#FF7A3D",
+      background: "var(--primary)",
       color: "#FFFFFF",
     };
     borderRadius = "18px 4px 18px 18px";
@@ -134,7 +134,7 @@ export function ChatBubble({ type, isDark, children, time, showAIBadge, showAIHi
               top: -8,
               right: -8,
               borderRadius: 8,
-              background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+              background: "var(--brand-gradient)",
               padding: "2px 6px",
               fontSize: 10,
               fontWeight: 600,

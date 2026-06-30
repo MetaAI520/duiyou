@@ -55,13 +55,13 @@ export function TopNav({
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "#FF7A3D",
+              color: "var(--primary)",
               padding: "10px 0",
               minWidth: 44,
             }}
           >
             <ChevronLeft size={20} />
-            <span style={{ fontSize: 17, color: "#FF7A3D" }}>返回</span>
+            <span style={{ fontSize: 17, color: "var(--primary)" }}>返回</span>
           </button>
         ) : leftAction}
       </div>

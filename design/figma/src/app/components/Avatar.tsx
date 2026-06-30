@@ -8,7 +8,7 @@ interface AvatarProps {
 }
 
 const GRADIENTS = [
-  "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)",
+  "var(--brand-gradient)",
   "linear-gradient(135deg, #1FAA59 0%, #0D9488 100%)",
   "linear-gradient(135deg, #1C7ED6 0%, #6366F1 100%)",
   "linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)",
@@ -46,7 +46,7 @@ export function Avatar({ src, name, size = 44, isAI = false, status = "none", is
           justifyContent: "center",
           border: isAI ? "2px solid transparent" : "none",
           backgroundClip: isAI ? "padding-box" : undefined,
-          boxShadow: isAI ? "0 0 0 2px #FF7A3D, 0 0 0 3px rgba(255,77,141,0.4)" : undefined,
+          boxShadow: isAI ? "0 0 0 2px var(--primary), 0 0 0 3px rgba(124,58,237,0.4)" : undefined,
           flexShrink: 0,
         }}
       >
