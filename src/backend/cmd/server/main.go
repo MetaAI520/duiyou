@@ -27,6 +27,8 @@ func main() {
 		flags.Set("profile_system", true)       // T11.3 个人主页
 		flags.Set("memory_corridor", true)      // T12 记忆回廊
 		flags.Set("relationship_manager", true) // T13 关系管家
+		flags.Set("notification_system", true)  // T14.4 通知系统
+		flags.Set("feed_system", true)          // T16 动态系统
 	}
 
 	// 依赖注入（MVP内存实现，生产环境替换为 PostgreSQL 实现）
@@ -54,6 +56,16 @@ func main() {
 	relRepo := repository.NewMemoryRelationshipRepo()
 	relSvc := service.NewRelationshipService(relRepo)
 	relH := handler.NewRelationshipHandler(relSvc, flags)
+
+	// 通知系统依赖注入（T14.4：通知生成/列表/已读/偏好/推送Token，纯确定性，AI轨后续替换模板文案）
+	notifRepo := repository.NewMemoryNotificationRepo()
+	notifSvc := service.NewNotificationService(notifRepo, userRepo)
+	notifH := handler.NewNotificationHandler(notifSvc, flags)
+
+	// 动态系统依赖注入（T16.1 发布 + T16.2 策展推荐 + T16.5 互动，MVP确定性策展，AI轨后续替换为人格向量推荐）
+	feedRepo := repository.NewMemoryFeedRepo()
+	feedSvc := service.NewFeedService(feedRepo, userRepo)
+	feedH := handler.NewFeedHandler(feedSvc, flags)
 
 	r := gin.Default()
 
@@ -116,6 +128,26 @@ func main() {
 		authSec.GET("/memory-corridor/:uid", memoryH.GetTimeline)
 		authSec.GET("/memory-corridor/:uid/highlights", memoryH.ListHighlights)
 		authSec.POST("/memory-corridor/:uid/highlights/:id/share", memoryH.ShareHighlight)
+
+		// T14.4 通知系统 HTTP 端点（specs/20-design.md 3.2 通知）
+		// 注意：静态路由 read-all/settings/register-push-token 须先于参数路由 :id/read 注册
+		authSec.GET("/notifications", notifH.ListNotifications)
+		authSec.PUT("/notifications/read-all", notifH.MarkAllRead)
+		authSec.GET("/notifications/settings", notifH.GetSettings)
+		authSec.PUT("/notifications/settings", notifH.UpdateSettings)
+		authSec.POST("/notifications/register-push-token", notifH.RegisterPushToken)
+		authSec.PUT("/notifications/:id/read", notifH.MarkRead)
+
+		// T16 动态系统 HTTP 端点（specs/20-design.md 3.2 动态，REQ-0701/0702）
+		// T16.1 发布API + T16.2 策展推荐(MVP确定性) + T16.5 互动(点赞/评论)
+		authSec.POST("/feed/posts", feedH.CreatePost)
+		authSec.GET("/feed", feedH.ListFeed)
+		authSec.GET("/feed/posts/:id", feedH.GetPost)
+		authSec.DELETE("/feed/posts/:id", feedH.DeletePost)
+		authSec.POST("/feed/posts/:id/like", feedH.LikePost)
+		authSec.DELETE("/feed/posts/:id/like", feedH.UnlikePost)
+		authSec.POST("/feed/posts/:id/comments", feedH.CreateComment)
+		authSec.GET("/feed/posts/:id/comments", feedH.ListComments)
 	}
 
 	log.Printf("duiyou backend starting on :%s (mode=%s)", cfg.Port, gin.Mode())
