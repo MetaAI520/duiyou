@@ -1,0 +1,2195 @@
+openapi: "3.0.3"
+info:
+  title: 队友（duiyou）AI社交APP - 已实现API（阶段⑤业务轨）
+  description: >
+    本文档准确记录阶段⑤ BUILD 已实现端点，路径与 src/backend/cmd/server/main.go 100% 一致。
+    仅覆盖 8 个业务模块（T01.2/T02/T09/T11.3/T12/T13/T14.4/T16）共 38 个端点。
+
+    原 harness/openapi.yaml 为阶段②完整规划稿，含未实现的 AI 轨端点（/avatar /handshake
+    /match /cocreate /growth /users/me/personality 等），路径与当前实现不一致，请勿直接对接。
+
+    本文档路径已去掉 /api/v1 前缀（servers 已含）。静态路由与参数路由严格区分：
+      - /relationship/reminder/settings（静态）vs /relationship/{uid}/gradient（参数）
+      - /memory-corridor/search（静态）vs /memory-corridor/{uid}（参数）
+      - /notifications/read-all 与 /notifications/settings（静态）vs /notifications/{id}/read（参数）
+      - /profile/portrait/visibility（静态）vs /profile/{uid}（参数）
+
+    错误响应统一五字段结构（硬规则#53）：code+message+detail+recovery_hint+request_id。
+    写操作标注 Idempotency-Key header（硬规则#45）。所有新功能 behind feature flag（硬规则#10）。
+  version: "1.0.0-implemented"
+  contact:
+    name: duiyou团队
+  license:
+    name: Proprietary
+
+servers:
+  - url: http://localhost:8001/api/v1
+    description: 本地开发（端口8001，非8000）
+  - url: https://staging.duiyou.app/api/v1
+    description: 预发布环境
+  - url: https://api.duiyou.app/api/v1
+    description: 生产环境
+
+tags:
+  - name: Auth
+    description: 认证与授权（注册/登录/刷新Token）
+  - name: Users
+    description: 用户系统（自身资料读写）
+  - name: Chat
+    description: 聊天系统（HTTP兜底 + WebSocket实时）
+  - name: Profile
+    description: 个人主页（画像可见性 + 分享卡片）
+  - name: Memory
+    description: 记忆回廊（互动时间线 + 高光回顾）
+  - name: Relationship
+    description: 关系管家（梯度/提醒/建议）
+  - name: Notification
+    description: 通知系统（列表/已读/偏好/推送Token）
+  - name: Feed
+    description: 动态系统（发布/策展/点赞/评论）
+  - name: Health
+    description: 健康检查
+
+# 全局默认安全：需JWT；公开路由在各端点用 security: [] 覆盖
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer Token，从 Authorization: Bearer <token> 头携带；调用 /auth/refresh 刷新。
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: 幂等键（硬规则#45），写操作必须携带，重试时复用同一键；由确定性代码生成，AI不参与生成。
+
+  schemas:
+    # ===== 通用结构 =====
+    Error:
+      type: object
+      required: [code, message, detail, recovery_hint, request_id]
+      properties:
+        code:
+          type: string
+          description: 错误码（大写下划线）
+          example: "VALIDATION_ERROR"
+        message:
+          type: string
+          description: 用户可读错误信息
+          example: "参数错误"
+        detail:
+          type: string
+          description: 技术细节（脱敏）
+          example: "Key: 'registerRequest.Phone' Error:Field validation for 'Phone' failed on the 'required' tag"
+        recovery_hint:
+          type: string
+          description: 用户可执行的下一步操作
+          example: "请检查请求参数"
+        request_id:
+          type: string
+          description: 追踪ID（由 RequestID 中间件注入）
+          example: "req_a1b2c3d4"
+
+    Pagination:
+      type: object
+      description: 分页结构（注：当前实现使用 limit/offset 简单分页，此结构供前端兼容参考）
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        total:
+          type: integer
+        total_pages:
+          type: integer
+
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+
+    # ===== 用户模块 =====
+    User:
+      type: object
+      description: 用户实体（phone 字段不返回客户端，json:"-"）
+      properties:
+        id:
+          type: string
+          example: "u_550e8400-e29b-41d4-a716-446655440000"
+        nickname:
+          type: string
+          maxLength: 20
+        avatar_url:
+          type: string
+          format: uri
+        birth_date:
+          type: string
+          format: date-time
+        is_minor:
+          type: boolean
+          description: 是否未成年（<18岁，REQ-0502）
+        avatar_enabled:
+          type: boolean
+          description: AI替身开关（默认 true）
+        portrait_visible:
+          type: boolean
+          description: 画像开关（默认 false）
+        data_collection_ok:
+          type: boolean
+          description: 数据收集许可（默认 false）
+        created_at:
+          type: string
+          format: date-time
+
+    # ===== 个人主页模块 =====
+    UserProfile:
+      type: object
+      description: 用户主页画像实体（SoulPortrait 字段由 AI 轨填充，当前留空）
+      properties:
+        id:
+          type: string
+          example: "up_..."
+        user_id:
+          type: string
+        soul_portrait:
+          type: string
+          description: AI生成的灵魂画像摘要（AI轨填充，当前留空）
+        interest_tags:
+          type: array
+          items:
+            type: string
+        personality_tags:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+          description: 个性签名
+        portrait_visibility:
+          type: string
+          enum: [public, friends_only, private]
+          description: 画像可见性（默认 friends_only）
+        share_card_url:
+          type: string
+          format: uri
+        updated_at:
+          type: string
+          format: date-time
+
+    ProfileView:
+      type: object
+      description: 主页视图（GET /profile/{uid} 返回，按可见性过滤后字段）
+      properties:
+        user_id:
+          type: string
+        nickname:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+        soul_portrait:
+          type: string
+          description: 灵魂画像（按对方可见性过滤，不可见时为空）
+        interest_tags:
+          type: array
+          items:
+            type: string
+        personality_tags:
+          type: array
+          items:
+            type: string
+        bio:
+          type: string
+        portrait_visibility:
+          type: string
+          enum: [public, friends_only, private]
+        is_self:
+          type: boolean
+          description: 是否为本人主页（true 时返回完整字段）
+
+    ShareCard:
+      type: object
+      description: 分享卡片实体（tracking_code 唯一，用于追踪转化）
+      properties:
+        id:
+          type: string
+          example: "sc_..."
+        user_id:
+          type: string
+        type:
+          type: string
+          enum: [soul_portrait, highlight_review, handshake]
+        image_url:
+          type: string
+          format: uri
+          description: 图片URL占位（T11.3不渲染真实图片，AI轨/前端后续填充）
+        tracking_code:
+          type: string
+          description: 唯一追踪码
+        click_count:
+          type: integer
+        conversion_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    # ===== 聊天模块 =====
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "m_..."
+        conversation_id:
+          type: string
+        sender_type:
+          type: string
+          enum: [human, ai_avatar, ai_companion]
+        sender_id:
+          type: string
+        content:
+          type: string
+          maxLength: 5000
+        content_type:
+          type: string
+          enum: [text, image, voice, system]
+        ai_flavor_score:
+          type: number
+          format: double
+          description: AI味检测评分，仅 ai_avatar 类型返回（REQ-0301）
+        created_at:
+          type: string
+          format: date-time
+        recalled:
+          type: boolean
+          description: 是否已撤回（2分钟内可撤回，AC-17.3）
+        recalled_at:
+          type: string
+          format: date-time
+          description: 撤回时间（recalled=true 时返回）
+        read_by:
+          type: array
+          items:
+            type: string
+          description: 已读用户 user_id 列表（AC-17.2）
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "c_..."
+        participants:
+          type: array
+          items:
+            type: string
+          description: 双方 user_id
+        type:
+          type: string
+          enum: [direct, avatar_icebreak, ai_companion]
+        avatar_round_count:
+          type: integer
+          description: AI替身已用轮次（仅 avatar_icebreak）
+        status:
+          type: string
+          enum: [active, takeover_needed, closed]
+        last_message_id:
+          type: string
+        last_message_at:
+          type: string
+          format: date-time
+        unread_count:
+          type: object
+          additionalProperties:
+            type: integer
+          description: 每个用户的未读数（key=user_id，AC-17.2）
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # ===== 记忆回廊模块 =====
+    InteractionNode:
+      type: object
+      description: 互动节点（仅双方可见，AC-29.4）
+      properties:
+        id:
+          type: string
+          example: "in_..."
+        user_a_id:
+          type: string
+        user_b_id:
+          type: string
+        type:
+          type: string
+          enum: [first_chat, relationship_upgrade, common_topic, highlight]
+        summary:
+          type: string
+          description: AI生成摘要（AI轨填充，当前为模板字符串）
+        round_count:
+          type: integer
+          description: 累计对话轮次
+        occurred_at:
+          type: string
+          format: date-time
+        visible:
+          type: boolean
+          description: 用户可删除/隐藏（AC-29.3）
+        created_at:
+          type: string
+          format: date-time
+
+    Milestone:
+      type: object
+      description: 里程碑（同一 RelationID+Type 只触发一次，AC-30.1）
+      properties:
+        id:
+          type: string
+          example: "ms_..."
+        relation_id:
+          type: string
+          description: 关系对ID（canonical：小ID在前大ID在后）
+        type:
+          type: string
+          enum: [rounds_50, rounds_100, rounds_500, days_7, days_30, days_100]
+        review_text:
+          type: string
+          description: AI生成回顾（AI轨填充，当前为模板字符串）
+        review_card_url:
+          type: string
+          format: uri
+        triggered_at:
+          type: string
+          format: date-time
+        shared:
+          type: boolean
+          description: 是否已分享（AC-30.3）
+        created_at:
+          type: string
+          format: date-time
+
+    # ===== 关系管家模块 =====
+    RelationshipGradient:
+      type: object
+      description: 关系梯度（多租户隔离，非参与者返回 404）
+      properties:
+        id:
+          type: string
+          example: "rg_..."
+        user_a_id:
+          type: string
+        user_b_id:
+          type: string
+        level:
+          type: string
+          enum: [stranger, matched, friend, close_friend]
+        score:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+        dimensions:
+          $ref: '#/components/schemas/GradientDimensions'
+        manual_override:
+          type: boolean
+          description: 是否手动锁定（true 时 level 不随分数自动变化）
+        updated_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    GradientDimensions:
+      type: object
+      description: 关系梯度四维度（每个 0-100）
+      properties:
+        interaction_freq:
+          type: number
+          format: double
+          description: 30% 互动频次
+        conversation_depth:
+          type: number
+          format: double
+          description: 30% 对话深度
+        personality_fit:
+          type: number
+          format: double
+          description: 25% 人格契合度（AI轨填充，默认0）
+        interaction_duration:
+          type: number
+          format: double
+          description: 15% 互动时长
+
+    ReminderSettings:
+      type: object
+      description: 互动提醒偏好（每用户独立）
+      properties:
+        id:
+          type: string
+          example: "rs_..."
+        user_id:
+          type: string
+        enabled:
+          type: boolean
+          description: 总开关
+        close_friend_3d_on:
+          type: boolean
+          description: 密友3天未互动提醒
+        friend_7d_on:
+          type: boolean
+          description: 好友7天未互动提醒
+        matched_14d_on:
+          type: boolean
+          description: 匹配者14天未互动提醒
+        updated_at:
+          type: string
+          format: date-time
+
+    RelationshipAdvice:
+      type: object
+      description: 关系建议（MVP模板，AI轨后续替换；source 区分来源）
+      properties:
+        topics:
+          type: array
+          items:
+            type: string
+          description: 话题推荐
+        timing:
+          type: string
+          description: 互动时机建议
+        path:
+          type: string
+          description: 关系深化路径
+        source:
+          type: string
+          enum: [template, ai]
+          description: 来源标识
+
+    # ===== 通知模块 =====
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "n_..."
+        user_id:
+          type: string
+        type:
+          type: string
+          enum: [message, match, interaction, system]
+        title:
+          type: string
+        body:
+          type: string
+        is_read:
+          type: boolean
+        related_id:
+          type: string
+          description: 关联实体ID（如消息ID/动态ID）
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: 30天后过期（AC-36.4）
+
+    NotificationPreference:
+      type: object
+      description: 通知偏好（按类型开关 AC-35.2 + 免打扰时段 AC-35.3）
+      properties:
+        id:
+          type: string
+          example: "np_..."
+        user_id:
+          type: string
+        message_notify:
+          type: boolean
+        match_notify:
+          type: boolean
+        interaction_notify:
+          type: boolean
+        system_notify:
+          type: boolean
+        do_not_disturb_start:
+          type: string
+          description: '免打扰开始 HH:MM，默认 22:00'
+        do_not_disturb_end:
+          type: string
+          description: '免打扰结束 HH:MM，默认 08:00'
+
+    PushToken:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "pt_..."
+        user_id:
+          type: string
+        token:
+          type: string
+        platform:
+          type: string
+          enum: [ios, android]
+        created_at:
+          type: string
+          format: date-time
+
+    # ===== 动态模块 =====
+    Post:
+      type: object
+      description: 动态实体（软删除，DeletedAt 非空表示已删除）
+      properties:
+        id:
+          type: string
+          example: "p_..."
+        user_id:
+          type: string
+        content:
+          type: string
+          maxLength: 5000
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+          maxItems: 9
+          description: 图片URL列表（最多9张，AC-24.3）
+        like_count:
+          type: integer
+          description: 冗余计数，service 层维护一致性
+        comment_count:
+          type: integer
+          description: 冗余计数
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+          description: 软删除标记（已删除时返回）
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "cmt_..."
+        post_id:
+          type: string
+        user_id:
+          type: string
+        content:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+          description: 软删除标记
+
+# ============================================================
+# API路径（与 main.go 100% 一致）
+# ============================================================
+paths:
+  # ========================================
+  # 健康检查（公开）
+  # ========================================
+  /health:
+    get:
+      tags: [Health]
+      summary: 健康检查
+      operationId: healthCheck
+      security: []
+      description: 返回服务状态与 feature flag 开关状态。无需认证。
+      responses:
+        '200':
+          description: 服务健康
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  version:
+                    type: string
+                  flags:
+                    type: object
+                    properties:
+                      user_system: { type: boolean }
+                      chat_system: { type: boolean }
+                      feed_system: { type: boolean }
+                      memory_corridor: { type: boolean }
+                      relationship: { type: boolean }
+                      notification: { type: boolean }
+
+  # ========================================
+  # 认证模块
+  # ========================================
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: 手机号注册
+      operationId: register
+      security: []
+      description: |
+        手机号+短信验证码注册。注册成功返回 user 与 JWT token。
+        未成年人（birth_date 推算 <18岁）注册后受 AC-16.2 限制（22:00-06:00 禁止使用核心功能）。
+        Feature Flag: user_system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, nickname, birth_date, sms_code]
+              properties:
+                phone:
+                  type: string
+                  description: 手机号
+                nickname:
+                  type: string
+                  maxLength: 20
+                birth_date:
+                  type: string
+                  format: date
+                  description: 出生日期（用于计算 is_minor）
+                sms_code:
+                  type: string
+                  description: 短信验证码
+      responses:
+        '201':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+                    description: JWT token
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 手机号已注册
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 服务器错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 手机号登录
+      operationId: login
+      security: []
+      description: 手机号+短信验证码登录。Feature Flag: user_system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, sms_code]
+              properties:
+                phone:
+                  type: string
+                sms_code:
+                  type: string
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 验证码错误或用户不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 服务器错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: 刷新Token
+      operationId: refreshToken
+      description: |
+        使用当前有效JWT换取新token（userID 从 JWT context 提取，不接受客户端传入）。
+        Feature Flag: user_system
+      responses:
+        '200':
+          description: Token刷新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        '401':
+          description: 未认证或token失效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 服务器错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # WebSocket 端点（公开，token via query）
+  # ========================================
+  /ws/chat:
+    get:
+      tags: [Chat]
+      summary: WebSocket 聊天长连接
+      operationId: wsChat
+      security: []
+      description: |
+        WebSocket 协议升级端点（ADR-005：JWT 通过 query param token 认证，非 Authorization 头）。
+        客户端连接 URL：ws://host/api/v1/ws/chat?token=<jwt>
+        单条消息最大 8KB（wsReadLimit）。发送缓冲 16（缓冲满则丢弃，不阻塞）。
+
+        消息信封：{type, payload?}
+
+        客户端→服务端消息类型：
+          - send：发送消息。payload: {conversation_id, content, content_type?}。服务端持久化后推送对方，返回 ack{event:"sent", message_id}。
+          - read：标记已读。payload: {conversation_id}。返回 ack{event:"read"}。
+          - recall：撤回消息（2分钟内，AC-17.3）。payload: {message_id}。返回 ack{event:"recalled", message_id}。
+
+        服务端→客户端消息类型：
+          - message：推送新消息。payload 为完整 Message 对象。
+          - ack：操作确认。payload: {event, message_id?}。
+          - error：错误。payload: {code, message}。
+
+        认证失败返回 401（JSON Error），Feature Flag 关闭返回 501。
+        Feature Flag: chat_system
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: JWT token（ADR-005，WebSocket 无法用 Authorization 头）
+      responses:
+        '101':
+          description: Switching Protocols（WebSocket 升级成功）
+        '401':
+          description: token无效或缺失
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '501':
+          description: Feature Flag 关闭
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 用户模块（自身资料）
+  # ========================================
+  /profile:
+    get:
+      tags: [Users]
+      summary: 获取当前用户资料
+      operationId: getMyProfile
+      description: 获取当前登录用户自身资料。Feature Flag: user_system
+      responses:
+        '200':
+          description: 用户资料
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 服务器错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Users]
+      summary: 更新当前用户资料
+      operationId: updateMyProfile
+      description: |
+        部分更新（nil 字段不更新）。包含隐私设置：avatar_enabled / portrait_visible / data_collection_ok。
+        Feature Flag: user_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nickname:
+                  type: string
+                  maxLength: 20
+                avatar_url:
+                  type: string
+                  format: uri
+                avatar_enabled:
+                  type: boolean
+                  description: AI替身开关
+                portrait_visible:
+                  type: boolean
+                  description: 画像开关
+                data_collection_ok:
+                  type: boolean
+                  description: 数据收集许可
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 聊天模块（HTTP 兜底）
+  # ========================================
+  /messages:
+    post:
+      tags: [Chat]
+      summary: 发送消息（HTTP 兜底）
+      operationId: sendMessage
+      description: |
+        HTTP 发送消息（实时场景走 WebSocket /ws/chat）。content_type 默认 text。
+        Feature Flag: chat_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [conversation_id, content]
+              properties:
+                conversation_id:
+                  type: string
+                content:
+                  type: string
+                  maxLength: 5000
+                content_type:
+                  type: string
+                  enum: [text, image, voice, system]
+                  default: text
+      responses:
+        '201':
+          description: 发送成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    $ref: '#/components/schemas/Message'
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非会话参与者（多租户隔离）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /conversations:
+    get:
+      tags: [Chat]
+      summary: 获取会话列表
+      operationId: listConversations
+      description: 返回当前用户参与的所有会话。Feature Flag: chat_system
+      responses:
+        '200':
+          description: 会话列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Conversation'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /conversations/{id}/messages:
+    get:
+      tags: [Chat]
+      summary: 获取会话消息列表
+      operationId: listMessages
+      description: 分页获取指定会话的消息（按时间倒序）。非参与者返回 403。Feature Flag: chat_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+          description: 返回条数（<=0 默认50）
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 偏移量（<0 默认0）
+      responses:
+        '200':
+          description: 消息列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非会话参与者
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /messages/{id}:
+    delete:
+      tags: [Chat]
+      summary: 撤回消息
+      operationId: recallMessage
+      description: |
+        撤回消息（2分钟内可撤回，AC-17.3）。仅发送者本人可撤回。超过时限返回 403。
+        Feature Flag: chat_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 消息ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: 已撤回
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recalled:
+                    type: boolean
+                    example: true
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 超过2分钟/非发送者
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /conversations/{id}/read:
+    put:
+      tags: [Chat]
+      summary: 标记会话已读
+      operationId: markConversationRead
+      description: 重置当前用户在该会话的未读计数为0（AC-17.2）。Feature Flag: chat_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 会话ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: 已标记
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  read:
+                    type: boolean
+                    example: true
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非会话参与者
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 个人主页模块（他人主页 + 画像可见性 + 分享）
+  # ========================================
+  /profile/{uid}:
+    get:
+      tags: [Profile]
+      summary: 获取个人主页（自己或他人）
+      operationId: getProfile
+      description: |
+        获取指定用户主页。uid=="me" 或为当前登录用户ID时返回本人完整画像；否则按对方
+        portrait_visibility 过滤字段（多租户隔离，硬规则#12）：
+          - public: 灵魂画像+兴趣标签+性格标签+签名
+          - friends_only: 兴趣标签+签名
+          - private: 仅昵称+头像
+        Feature Flag: profile_system
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 用户ID（"me" 表示当前登录用户）
+      responses:
+        '200':
+          description: 主页视图
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/ProfileView'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 用户不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /profile/portrait/visibility:
+    put:
+      tags: [Profile]
+      summary: 更新画像可见性
+      operationId: updatePortraitVisibility
+      description: |
+        仅本人可设置自己的画像可见性（多租户隔离硬规则#12）。
+        Feature Flag: profile_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visibility]
+              properties:
+                visibility:
+                  type: string
+                  enum: [public, friends_only, private]
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/UserProfile'
+        '400':
+          description: 参数错误（非法可见性值）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /profile/portrait/share:
+    post:
+      tags: [Profile]
+      summary: 生成分享卡片
+      operationId: createShareCard
+      description: |
+        生成灵魂画像分享卡片。幂等：相同 Idempotency-Key 返回原 ShareCard（硬规则#45）。
+        image_url 为占位（T11.3 不渲染真实图片，AI轨/前端后续填充）。
+        Feature Flag: profile_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: 分享卡片已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  share_card:
+                    $ref: '#/components/schemas/ShareCard'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 记忆回廊模块
+  # ========================================
+  /memory-corridor/search:
+    get:
+      tags: [Memory]
+      summary: 记忆检索
+      operationId: searchMemory
+      description: |
+        关键词匹配检索互动节点（REQ-1103，AC-31）。MVP 关键词匹配，AI轨后续支持语义搜索。
+        Feature Flag: memory_corridor
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: 查询文本（如"上次聊露营是什么时候"）
+      responses:
+        '200':
+          description: 检索结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InteractionNode'
+        '400':
+          description: 缺少 query 参数
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /memory-corridor/{uid}:
+    get:
+      tags: [Memory]
+      summary: 获取互动时间线
+      operationId: getMemoryTimeline
+      description: |
+        获取当前用户与目标用户的互动时间线（REQ-1101，AC-29）。仅双方可见（AC-29.4）。
+        Feature Flag: memory_corridor
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 对方用户ID
+      responses:
+        '200':
+          description: 互动节点列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InteractionNode'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非互动双方（多租户隔离）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /memory-corridor/{uid}/highlights:
+    get:
+      tags: [Memory]
+      summary: 获取高光回顾列表
+      operationId: listHighlights
+      description: 获取里程碑列表（REQ-1102，AC-30）。Feature Flag: memory_corridor
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 对方用户ID
+      responses:
+        '200':
+          description: 里程碑列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  milestones:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Milestone'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /memory-corridor/{uid}/highlights/{id}/share:
+    post:
+      tags: [Memory]
+      summary: 分享高光回顾卡片
+      operationId: shareHighlight
+      description: |
+        分享里程碑回顾卡片（REQ-1102，AC-30.3）。幂等：已分享直接返回（硬规则#45）。
+        Feature Flag: memory_corridor
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 对方用户ID
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 里程碑ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: 分享结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  milestone:
+                    $ref: '#/components/schemas/Milestone'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 里程碑不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 关系管家模块
+  # ========================================
+  /relationship/reminder/settings:
+    get:
+      tags: [Relationship]
+      summary: 获取互动提醒偏好
+      operationId: getReminderSettings
+      description: 获取当前用户的提醒偏好。不存在则创建默认设置（全部开启）。Feature Flag: relationship_manager
+      responses:
+        '200':
+          description: 提醒偏好
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings:
+                    $ref: '#/components/schemas/ReminderSettings'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Relationship]
+      summary: 更新互动提醒偏好
+      operationId: updateReminderSettings
+      description: |
+        更新当前用户的提醒偏好。userID 由服务端从 JWT 提取，不接受客户端传入（多租户隔离硬规则#12）。
+        Feature Flag: relationship_manager
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: 总开关
+                close_friend_3d_on:
+                  type: boolean
+                friend_7d_on:
+                  type: boolean
+                matched_14d_on:
+                  type: boolean
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings:
+                    $ref: '#/components/schemas/ReminderSettings'
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /relationship/{uid}/gradient:
+    get:
+      tags: [Relationship]
+      summary: 获取关系梯度
+      operationId: getRelationshipGradient
+      description: 获取当前用户与目标用户的关系梯度。非参与者返回 404（多租户隔离硬规则#12）。Feature Flag: relationship_manager
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 目标用户ID
+      responses:
+        '200':
+          description: 关系梯度
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gradient:
+                    $ref: '#/components/schemas/RelationshipGradient'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 关系不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Relationship]
+      summary: 手动调整关系梯度
+      operationId: adjustRelationshipGradient
+      description: |
+        手动调整关系梯度（manual_override=true，锁定 level 不随分数自动变化）。
+        score 须在 0-100。Feature Flag: relationship_manager
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 目标用户ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [level, score]
+              properties:
+                level:
+                  type: string
+                  enum: [stranger, matched, friend, close_friend]
+                score:
+                  type: number
+                  format: double
+                  minimum: 0
+                  maximum: 100
+      responses:
+        '200':
+          description: 调整后的梯度
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gradient:
+                    $ref: '#/components/schemas/RelationshipGradient'
+        '400':
+          description: 参数错误（非法 level 或 score 越界）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /relationship/{uid}/advice:
+    get:
+      tags: [Relationship]
+      summary: 获取关系建议
+      operationId: getRelationshipAdvice
+      description: 获取关系建议（MVP模板，source=template；AI轨后续替换，source=ai）。Feature Flag: relationship_manager
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 目标用户ID
+      responses:
+        '200':
+          description: 关系建议
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  advice:
+                    $ref: '#/components/schemas/RelationshipAdvice'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 关系不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 通知模块
+  # ========================================
+  /notifications:
+    get:
+      tags: [Notification]
+      summary: 获取通知列表
+      operationId: listNotifications
+      description: |
+        分页获取通知列表，按类型过滤。多租户隔离：user_id 从 JWT 提取（硬规则#12）。
+        过期通知（ExpiresAt < now，AC-36.4）已在查询时过滤。
+        Feature Flag: notification_system
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [all, message, match, interaction, system]
+            default: all
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 返回条数（0 表示不限制）
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: 通知列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  unread_count:
+                    type: integer
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/read-all:
+    put:
+      tags: [Notification]
+      summary: 全部标记已读
+      operationId: markAllNotificationsRead
+      description: 标记当前用户所有未读通知为已读。Feature Flag: notification_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: 已全部标记
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/settings:
+    get:
+      tags: [Notification]
+      summary: 获取通知偏好
+      operationId: getNotificationSettings
+      description: 不存在偏好时返回默认偏好（所有类型开启，免打扰 22:00-08:00，AC-35.2/35.3）。Feature Flag: notification_system
+      responses:
+        '200':
+          description: 通知偏好
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preference:
+                    $ref: '#/components/schemas/NotificationPreference'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Notification]
+      summary: 更新通知偏好
+      operationId: updateNotificationSettings
+      description: |
+        部分更新（nil 字段不更新）。不存在偏好时创建默认后更新。免打扰时段可跨天（如 22:00-08:00）。
+        Feature Flag: notification_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message_notify:
+                  type: boolean
+                match_notify:
+                  type: boolean
+                interaction_notify:
+                  type: boolean
+                system_notify:
+                  type: boolean
+                do_not_disturb_start:
+                  type: string
+                  description: 'HH:MM'
+                do_not_disturb_end:
+                  type: string
+                  description: 'HH:MM'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preference:
+                    $ref: '#/components/schemas/NotificationPreference'
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/register-push-token:
+    post:
+      tags: [Notification]
+      summary: 注册设备推送Token
+      operationId: registerPushToken
+      description: |
+        注册设备推送Token。幂等（硬规则#45）：相同 Idempotency-Key 或相同 (userID, token) 返回原 PushToken。
+        Feature Flag: notification_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token:
+                  type: string
+                platform:
+                  type: string
+                  enum: [ios, android]
+      responses:
+        '201':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  push_token:
+                    $ref: '#/components/schemas/PushToken'
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /notifications/{id}/read:
+    put:
+      tags: [Notification]
+      summary: 标记单条通知已读
+      operationId: markNotificationRead
+      description: 标记指定通知为已读。跨用户标记返回 404（多租户隔离硬规则#12）。Feature Flag: notification_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 通知ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: 已标记
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 通知不存在或非本人
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # ========================================
+  # 动态模块
+  # ========================================
+  /feed:
+    get:
+      tags: [Feed]
+      summary: 获取动态流
+      operationId: listFeed
+      description: |
+        获取动态流（REQ-0701）。sort=ai（默认，MVP热度加权）或 time（时间序）。
+        多租户隔离：排除当前用户自己的动态（硬规则#12）。默认分页 limit=20（DefaultFeedLimit）。
+        Feature Flag: feed_system
+      parameters:
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [ai, time]
+            default: ai
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+          description: MaxFeedLimit=100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: 动态列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Post'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /feed/posts:
+    post:
+      tags: [Feed]
+      summary: 发布动态
+      operationId: createPost
+      description: |
+        发布图文动态。images 最多9张（maxItems: 9，AC-24.3），content 最长5000字符。
+        幂等（硬规则#45）：相同 Idempotency-Key 返回原 Post。Feature Flag: feed_system
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  maxLength: 5000
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: uri
+                  maxItems: 9
+                  description: 图片URL列表（AC-24.3 最多9张）
+      responses:
+        '201':
+          description: 发布成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+        '400':
+          description: 参数错误（图片超过9张等）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /feed/posts/{id}:
+    get:
+      tags: [Feed]
+      summary: 获取动态详情
+      operationId: getPost
+      description: 获取单条动态详情。已删除动态返回 404。Feature Flag: feed_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 动态ID
+      responses:
+        '200':
+          description: 动态详情
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 动态不存在或已删除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags: [Feed]
+      summary: 删除动态
+      operationId: deletePost
+      description: |
+        软删除自己的动态（硬规则#39/#60：仅标记不物理删除）。多租户隔离：只能删除自己的动态（硬规则#12）。
+        Feature Flag: feed_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 动态ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: 已删除（无响应体）
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非动态作者
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 动态不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /feed/posts/{id}/like:
+    post:
+      tags: [Feed]
+      summary: 点赞动态
+      operationId: likePost
+      description: |
+        点赞动态。幂等：重复点赞不报错（AC-24.4）。已删除动态不可点赞。
+        Feature Flag: feed_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 动态ID
+      responses:
+        '200':
+          description: 点赞后的动态（含最新 like_count）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 动态不存在或已删除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags: [Feed]
+      summary: 取消点赞
+      operationId: unlikePost
+      description: 取消点赞。幂等：未点赞 no-op。Feature Flag: feed_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 动态ID
+      responses:
+        '200':
+          description: 取消点赞后的动态
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 动态不存在或已删除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /feed/posts/{id}/comments:
+    get:
+      tags: [Feed]
+      summary: 获取评论列表
+      operationId: listComments
+      description: 分页获取评论列表（排除已删除评论，按时间倒序）。Feature Flag: feed_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 动态ID
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: 评论列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 动态不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags: [Feed]
+      summary: 发表评论
+      operationId: createComment
+      description: |
+        评论动态。content 最长500字符。已删除动态不可评论。
+        幂等（硬规则#45）：相同 Idempotency-Key 返回原 Comment。Feature Flag: feed_system
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 动态ID
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  maxLength: 500
+      responses:
+        '201':
+          description: 评论成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comment:
+                    $ref: '#/components/schemas/Comment'
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未认证
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 动态不存在或已删除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
