@@ -1,0 +1,71 @@
+# AISPC² v1.0 范式元数据
+# Agent启动时主动读取，确认产品范式、行业、阶段和强制原则开关
+
+paradigm: AI-Native          # AI-Native | AI-Enabled
+industry: normal             # normal | regulated（金融/医疗/教育/政务）
+stage: 5                     # 0-9，当前所处阶段（阶段⑤ BUILD 进行中：AI轨已大量推进，业务轨Go后端补课中——P1双轨并行修复）
+product_types: [social, companion]  # AI原生社交+AI陪伴
+bootstrap_completed: true   # 项目是否已通过bootstrap.sh初始化
+
+# 强制原则开关（根据范式+行业+产品类型自动确定，也可手动调整）
+enforced_principles:
+  P1_double_track: true      # 双轨并行（AI-Native强制执行）
+  P2_semantic_first: true    # 语义优先（AI-Native强制执行）
+  P3_fault_tolerant: true    # 容错设计（AI-Native强制执行）
+  P4_ai_first_ui: true       # 先验AI后做界面（AI-Native强制执行）
+  P5_chat_first: true        # Chat-First双轨并存+退化规则（AI-Native强制执行）
+  P6_80_20: true             # 80/20确定性托底（AI-Native强制执行）
+  P7_ai_first_data: true     # AI优先数据流（AI-Native强制执行）
+  P8_model_separation: true  # 研发模型与运行时模型分离（AI-Native强制执行）
+  P9_compliance_first: false # 合规前置（受监管行业强制执行）
+  P10_hard_decoupling: false # 硬解耦（受监管行业强制执行）
+  P11_gated_pipeline: true   # 门禁式推进（全范式强制执行）
+  P12_ai_security: true      # AI原生安全（AI原生产品强制执行）
+  P13_ip_compliance: true   # 知识产权合规（AI生成内容产品强制执行——队友有AI共创内容）
+  P14_ethical_safety: true  # 伦理安全护栏（AI陪伴产品强制执行）
+  P15_observability: true    # 可观测性与AI经济学（AI原生产品强制执行）
+  P16_agentic_security: true # Agentic安全ASI10+AST10（含Agent产品强制执行）
+  P17_dual_guardrails: true   # 正向/负向双全（所有含Agent的产品强制执行）
+
+# 强制门禁开关
+enforced_gates:
+  L1_deterministic: true
+  L2_adversarial: true
+  L3_visual: true           # 有UI产品强制执行
+  L4_multi_tenant: false     # SaaS产品强制执行
+  L5_shadow_mode: false      # 受监管行业强制执行
+  L6_ai_security: true       # AI原生产品强制执行，扩展至ASI10+AST10
+  L7_fairness: true         # AI决策产品强制执行（队友匹配算法涉及公平性）
+  L8_ethical_safety: true   # AI陪伴产品强制执行
+  L9_clinical_validation: false  # 医疗AI产品强制执行
+  L10_realtime_performance: false # 汽车/游戏/IoT/工业产品强制执行
+
+# 项目复杂度分级（决定方法论执行深度）
+# non-ai: 纯确定性项目（无AI组件），AI原则可跳过
+# light: 简单项目（落地页/营销站/工具脚本），仅需公理A1-A8+硬规则1-10+门禁L1-L2
+# standard: 标准项目（SaaS/App/后台系统），需全部公理+对应原则+全部硬规则+门禁L1-L4
+# heavy: 复杂项目（受监管行业/AI原生产品/高风险产品），需全部公理+全部原则+全部硬规则+门禁L1-L10
+project_complexity: heavy
+
+# Agent能力声明（Agent启动时自检，确认可执行哪些方法论文本）
+agent_capabilities:
+  file_system: true       # 文件读写能力
+  code_execution: true    # 代码执行能力
+  web_search: false       # 网络搜索能力
+  web_fetch: false        # 网页抓取能力
+  subagent: false         # 子Agent调度能力
+  mcp_tools: false        # MCP工具集成能力
+  image_gen: false        # 图片生成能力
+  browser: false          # 浏览器自动化能力
+
+# 方法论合规状态
+compliance:
+  last_lint_pass: ""      # 最后一次methodology-lint通过时间
+  last_lint_score: ""     # 最后一次得分（如 "28/32"）
+  last_gate_check: ""     # 最后一次gate-check通过时间
+
+# 项目元信息
+project_name: "duiyou"
+description: "AI原生社交APP——AI队友作为第三主体重构社交关系链，Agent替身破冰，动态人格演化"
+created: 2026-06-26
+methodology_version: "AISPC² v1.0"
