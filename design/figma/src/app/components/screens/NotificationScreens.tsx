@@ -12,7 +12,7 @@ const border = (d: boolean) => (d ? "#2A2A33" : "#E9ECEF");
 
 function Toggle({ on, isDark }: { on: boolean; isDark: boolean }) {
   return (
-    <div style={{ width: 44, height: 26, borderRadius: 13, background: on ? "var(--primary)" : (isDark ? "#3A3A45" : "#ADB5BD"), position: "relative", cursor: "pointer", flexShrink: 0 }}>
+    <div style={{ width: 44, height: 26, borderRadius: 13, background: on ? "#FF7A3D" : (isDark ? "#3A3A45" : "#ADB5BD"), position: "relative", cursor: "pointer", flexShrink: 0 }}>
       <div style={{ width: 20, height: 20, borderRadius: 9999, background: "#FFFFFF", position: "absolute", top: 3, left: on ? 21 : 3, transition: "left 200ms", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }} />
     </div>
   );
@@ -34,7 +34,7 @@ export function NotificationCenterScreen({ isDark }: ScreenProps) {
       <StatusBar isDark={isDark} />
       <div style={{ height: 44, display: "flex", alignItems: "center", padding: "0 16px", borderBottom: `1px solid ${border(isDark)}` }}>
         <span style={{ fontSize: 18, fontWeight: 700, color: text(isDark), flex: 1 }}>通知</span>
-        <div style={{ fontSize: 13, color: "var(--primary)", cursor: "pointer" }}>全部已读</div>
+        <div style={{ fontSize: 13, color: "#FF7A3D", cursor: "pointer" }}>全部已读</div>
       </div>
 
       {/* Tag filter */}
@@ -44,7 +44,7 @@ export function NotificationCenterScreen({ isDark }: ScreenProps) {
             key={tag}
             style={{
               borderRadius: 9999, padding: "5px 14px", whiteSpace: "nowrap",
-              background: i === 0 ? "var(--primary)" : (isDark ? "#1E1E25" : "#F1F3F5"),
+              background: i === 0 ? "#FF7A3D" : (isDark ? "#1E1E25" : "#F1F3F5"),
               cursor: "pointer",
             }}
           >
@@ -60,7 +60,7 @@ export function NotificationCenterScreen({ isDark }: ScreenProps) {
             style={{
               display: "flex", alignItems: "flex-start", gap: 12, padding: "14px 16px",
               borderBottom: `1px solid ${isDark ? "rgba(42,42,51,0.4)" : "rgba(233,236,239,0.4)"}`,
-              background: n.unread ? (isDark ? "rgba(139,92,246,0.04)" : "rgba(139,92,246,0.02)") : "transparent",
+              background: n.unread ? (isDark ? "rgba(255,122,61,0.04)" : "rgba(255,122,61,0.02)") : "transparent",
             }}
           >
             {/* Icon */}

@@ -12,7 +12,7 @@ const border = (d: boolean) => (d ? "#2A2A33" : "#E9ECEF");
 
 function Toggle({ on, isDark }: { on: boolean; isDark: boolean }) {
   return (
-    <div style={{ width: 44, height: 26, borderRadius: 13, background: on ? "var(--primary)" : (isDark ? "#3A3A45" : "#ADB5BD"), position: "relative", cursor: "pointer", transition: "background 200ms", flexShrink: 0 }}>
+    <div style={{ width: 44, height: 26, borderRadius: 13, background: on ? "#FF7A3D" : (isDark ? "#3A3A45" : "#ADB5BD"), position: "relative", cursor: "pointer", transition: "background 200ms", flexShrink: 0 }}>
       <div style={{ width: 20, height: 20, borderRadius: 9999, background: "#FFFFFF", position: "absolute", top: 3, left: on ? 21 : 3, transition: "left 200ms", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }} />
     </div>
   );
@@ -46,7 +46,7 @@ export function SettingsProfileScreen({ isDark }: ScreenProps) {
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 20, fontWeight: 700, color: text(isDark) }}>Alex</div>
           <div style={{ fontSize: 13, color: sub(isDark), marginTop: 4 }}>探索型协作者 · ID: duiyou_123456</div>
-          <div style={{ fontSize: 12, color: "var(--primary)", marginTop: 4 }}>编辑资料 →</div>
+          <div style={{ fontSize: 12, color: "#FF7A3D", marginTop: 4 }}>编辑资料 →</div>
         </div>
         <ChevronRight size={20} color={sub(isDark)} />
       </div>
@@ -108,8 +108,8 @@ export function AISettingsScreen({ isDark }: ScreenProps) {
           </div>
         ))}
 
-        <div style={{ margin: "20px 16px", borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.04)", border: "1px solid rgba(139,92,246,0.2)", padding: 14 }}>
-          <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 6 }}>✨ AI替身更新时间</div>
+        <div style={{ margin: "20px 16px", borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.04)", border: "1px solid rgba(255,122,61,0.2)", padding: 14 }}>
+          <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 6 }}>✨ AI替身更新时间</div>
           <div style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057" }}>上次更新：2小时前 · 已发送 2 条消息</div>
           <div style={{ fontSize: 12, color: sub(isDark), marginTop: 4 }}>AI替身会模仿你的语气和风格</div>
         </div>
@@ -137,7 +137,7 @@ export function PrivacyScreen({ isDark }: ScreenProps) {
           <div key={item.label} style={{ display: "flex", alignItems: "center", padding: "14px 16px", borderBottom: `1px solid ${isDark ? "rgba(42,42,51,0.4)" : "rgba(233,236,239,0.4)"}` }}>
             <span style={{ fontSize: 15, color: text(isDark), flex: 1 }}>{item.label}</span>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontSize: 13, color: "var(--primary)" }}>{item.value}</span>
+              <span style={{ fontSize: 13, color: "#FF7A3D" }}>{item.value}</span>
               <ChevronRight size={14} color={sub(isDark)} />
             </div>
           </div>
@@ -202,7 +202,7 @@ export function NotificationSettingsScreen({ isDark }: ScreenProps) {
           <div style={{ height: 1, background: border(isDark) }} />
           <div style={{ display: "flex", alignItems: "center", padding: "14px 16px" }}>
             <span style={{ fontSize: 15, color: text(isDark), flex: 1 }}>时段</span>
-            <span style={{ fontSize: 14, color: "var(--primary)" }}>22:00 - 08:00</span>
+            <span style={{ fontSize: 14, color: "#FF7A3D" }}>22:00 - 08:00</span>
           </div>
         </div>
       </div>
@@ -233,13 +233,13 @@ export function AppearanceScreen({ isDark }: ScreenProps) {
               key={id}
               style={{
                 flex: 1, borderRadius: 12, padding: "16px 8px",
-                background: active ? (isDark ? "rgba(139,92,246,0.12)" : "rgba(139,92,246,0.08)") : card(isDark),
-                border: `${active ? 2 : 1}px solid ${active ? "var(--primary)" : border(isDark)}`,
+                background: active ? (isDark ? "rgba(255,122,61,0.12)" : "rgba(255,122,61,0.08)") : card(isDark),
+                border: `${active ? 2 : 1}px solid ${active ? "#FF7A3D" : border(isDark)}`,
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 8, cursor: "pointer",
               }}
             >
-              <Icon size={24} color={active ? "var(--primary)" : sub(isDark)} />
-              <span style={{ fontSize: 12, color: active ? "var(--primary)" : sub(isDark), fontWeight: active ? 600 : 400, textAlign: "center" }}>{label}</span>
+              <Icon size={24} color={active ? "#FF7A3D" : sub(isDark)} />
+              <span style={{ fontSize: 12, color: active ? "#FF7A3D" : sub(isDark), fontWeight: active ? 600 : 400, textAlign: "center" }}>{label}</span>
             </div>
           ))}
         </div>
@@ -251,15 +251,15 @@ export function AppearanceScreen({ isDark }: ScreenProps) {
           </div>
           <div style={{ padding: 14 }}>
             <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <span style={{ fontSize: 16 }}>🤖</span>
               </div>
-              <div style={{ borderRadius: "4px 18px 18px 18px", padding: "8px 12px", background: "linear-gradient(135deg, var(--primary), var(--brand-700))", maxWidth: 200 }}>
+              <div style={{ borderRadius: "4px 18px 18px 18px", padding: "8px 12px", background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", maxWidth: 200 }}>
                 <span style={{ fontSize: 13, color: "#FFFFFF" }}>你好！这是深色/浅色模式预览</span>
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <div style={{ borderRadius: "18px 4px 18px 18px", padding: "8px 12px", background: "var(--primary)", maxWidth: 200 }}>
+              <div style={{ borderRadius: "18px 4px 18px 18px", padding: "8px 12px", background: "#FF7A3D", maxWidth: 200 }}>
                 <span style={{ fontSize: 13, color: "#FFFFFF" }}>看起来不错！</span>
               </div>
             </div>
@@ -280,7 +280,7 @@ export function AboutScreen({ isDark }: ScreenProps) {
 
       <div style={{ flex: 1, overflowY: "auto" }}>
         <div style={{ padding: "40px 20px 32px", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, borderBottom: `1px solid ${border(isDark)}` }}>
-          <div style={{ width: 80, height: 80, borderRadius: 20, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 24px rgba(139,92,246,0.4)" }}>
+          <div style={{ width: 80, height: 80, borderRadius: 20, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 24px rgba(255,122,61,0.4)" }}>
             <span style={{ fontSize: 36 }}>🤝</span>
           </div>
           <div style={{ fontSize: 22, fontWeight: 800, color: text(isDark) }}>队友</div>

@@ -239,8 +239,8 @@ export function MemorySearchScreen({ isDark }: ScreenProps) {
               <div style={{ borderRadius: 4, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "2px 8px" }}>
                 <span style={{ fontSize: 11, color: sub(isDark) }}>{r.type}</span>
               </div>
-              <div style={{ borderRadius: 4, background: isDark ? "rgba(139,92,246,0.12)" : "rgba(139,92,246,0.08)", padding: "2px 8px" }}>
-                <span style={{ fontSize: 11, color: "var(--primary)" }}>来自记忆回廊</span>
+              <div style={{ borderRadius: 4, background: isDark ? "rgba(255,122,61,0.12)" : "rgba(255,122,61,0.08)", padding: "2px 8px" }}>
+                <span style={{ fontSize: 11, color: "#FF7A3D" }}>来自记忆回廊</span>
               </div>
             </div>
             <div style={{ fontSize: 11, color: sub(isDark), marginBottom: 4 }}>{r.date}</div>
@@ -248,7 +248,7 @@ export function MemorySearchScreen({ isDark }: ScreenProps) {
               {r.snippet.split(r.match).map((part, i, arr) => (
                 <span key={i}>
                   {part}
-                  {i < arr.length - 1 && <span style={{ background: "rgba(139,92,246,0.3)", color: "var(--primary)", borderRadius: 2, padding: "0 2px" }}>{r.match}</span>}
+                  {i < arr.length - 1 && <span style={{ background: "rgba(255,122,61,0.3)", color: "#FF7A3D", borderRadius: 2, padding: "0 2px" }}>{r.match}</span>}
                 </span>
               ))}
             </div>

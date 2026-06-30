@@ -40,7 +40,7 @@ export function MatchRequestScreen({ isDark }: ScreenProps) {
             }}
           >
             {/* Photo area */}
-            <div style={{ height: 200, background: `linear-gradient(135deg, ${["var(--primary)","#1FAA59","#1C7ED6"][candidates.indexOf(c)]}40, ${["var(--brand-700)","#0D9488","#6366F1"][candidates.indexOf(c)]}40)`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+            <div style={{ height: 200, background: `linear-gradient(135deg, ${["#FF7A3D","#1FAA59","#1C7ED6"][candidates.indexOf(c)]}40, ${["#FF4D8D","#0D9488","#6366F1"][candidates.indexOf(c)]}40)`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
               <Avatar name={c.name} size={80} isDark={isDark} />
               <div style={{ position: "absolute", top: 12, right: 12, borderRadius: 9999, background: "rgba(0,0,0,0.5)", padding: "4px 10px" }}>
                 <span style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF" }}>💫 {c.match}%</span>
@@ -67,7 +67,7 @@ export function MatchRequestScreen({ isDark }: ScreenProps) {
                   <X size={18} color="#E03131" />
                   <span style={{ fontSize: 14, color: isDark ? "#D8D8E0" : "#495057" }}>跳过</span>
                 </div>
-                <div style={{ flex: 1, height: 44, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
+                <div style={{ flex: 1, height: 44, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
                   <Heart size={18} color="#FFFFFF" />
                   <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>喜欢</span>
                 </div>
@@ -88,7 +88,7 @@ export function MatchCardScreen({ isDark }: ScreenProps) {
       {/* Full-screen card */}
       <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
         {/* Photo background */}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg, var(--primary)20, var(--brand-700)15, #6366F110)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg, #FF7A3D20, #FF4D8D15, #6366F110)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Avatar name="小美" size={200} isDark={true} />
         </div>
 
@@ -100,7 +100,7 @@ export function MatchCardScreen({ isDark }: ScreenProps) {
           <div style={{ borderRadius: 9999, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(8px)", padding: "5px 12px" }}>
             <span style={{ fontSize: 13, color: "#FFFFFF" }}>北京</span>
           </div>
-          <div style={{ borderRadius: 9999, background: "rgba(139,92,246,0.8)", padding: "5px 12px" }}>
+          <div style={{ borderRadius: 9999, background: "rgba(255,122,61,0.8)", padding: "5px 12px" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>💫 87% 契合</span>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function MatchCardScreen({ isDark }: ScreenProps) {
         <div style={{ width: 56, height: 56, borderRadius: 9999, background: "#1E1E25", border: "1px solid #3A3A45", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <X size={24} color="#E03131" />
         </div>
-        <div style={{ width: 68, height: 68, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 6px 20px rgba(139,92,246,0.5)" }}>
+        <div style={{ width: 68, height: 68, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 6px 20px rgba(255,122,61,0.5)" }}>
           <Heart size={28} color="#FFFFFF" fill="#FFFFFF" />
         </div>
         <div style={{ width: 56, height: 56, borderRadius: 9999, background: "#1E1E25", border: "1px solid #3A3A45", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
@@ -148,8 +148,8 @@ export function MatchResultExplanationScreen({ isDark }: ScreenProps) {
 
       <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
         {/* L1: One-line reason */}
-        <div style={{ borderRadius: 16, background: "linear-gradient(135deg, rgba(139,92,246,0.12), rgba(124,58,237,0.08))", border: "1px solid rgba(139,92,246,0.2)", padding: 16, marginBottom: 16 }}>
-          <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 6 }}>L1 · 核心契合点</div>
+        <div style={{ borderRadius: 16, background: "linear-gradient(135deg, rgba(255,122,61,0.12), rgba(255,77,141,0.08))", border: "1px solid rgba(255,122,61,0.2)", padding: 16, marginBottom: 16 }}>
+          <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 6 }}>L1 · 核心契合点</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: text(isDark), lineHeight: 1.5 }}>
             你们都是「在户外找自由，在游戏里找对手」的人，重视陪伴又享受挑战。
           </div>
@@ -159,11 +159,11 @@ export function MatchResultExplanationScreen({ isDark }: ScreenProps) {
         <div style={{ borderRadius: 16, background: card(isDark), border: `1px solid ${border(isDark)}`, padding: 16, marginBottom: 16 }}>
           <div style={{ fontSize: 12, color: sub(isDark), fontWeight: 600, marginBottom: 12 }}>L2 · 各维度得分</div>
           {[
-            { label: "兴趣重叠", score: 92, color: "var(--primary)" },
+            { label: "兴趣重叠", score: 92, color: "#FF7A3D" },
             { label: "性格互补", score: 85, color: "#2BD171" },
             { label: "生活方式", score: 78, color: "#4DABF7" },
             { label: "价值观", score: 82, color: "#FBB040" },
-            { label: "沟通风格", score: 88, color: "var(--brand-700)" },
+            { label: "沟通风格", score: 88, color: "#FF4D8D" },
           ].map((d) => (
             <div key={d.label} style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
@@ -181,7 +181,7 @@ export function MatchResultExplanationScreen({ isDark }: ScreenProps) {
         <div style={{ borderRadius: 16, background: card(isDark), border: `1px solid ${border(isDark)}`, padding: 16 }}>
           <div style={{ fontSize: 12, color: sub(isDark), fontWeight: 600, marginBottom: 12 }}>L3 · 反事实说明</div>
           <div style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057", lineHeight: 1.7 }}>
-            如果你更内向（不喜欢团队游戏），契合度会降至约 <span style={{ fontWeight: 600, color: "var(--primary)" }}>62%</span>。<br/><br/>
+            如果你更内向（不喜欢团队游戏），契合度会降至约 <span style={{ fontWeight: 600, color: "#FF7A3D" }}>62%</span>。<br/><br/>
             如果你对户外不感兴趣，「兴趣重叠」维度会从92%降至 <span style={{ fontWeight: 600, color: "#FBB040" }}>45%</span>，整体契合度约 <span style={{ fontWeight: 600, color: "#FBB040" }}>71%</span>。<br/><br/>
             <span style={{ color: "#2BD171" }}>✓ 你们最强的共同点：都喜欢有挑战性的陪伴型活动</span>
           </div>
@@ -193,7 +193,7 @@ export function MatchResultExplanationScreen({ isDark }: ScreenProps) {
 
 export function MatchSuccessScreen({ isDark }: ScreenProps) {
   return (
-    <div style={{ height: "100%", background: isDark ? "#0A0A0C" : "var(--brand-50)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden", position: "relative" }}>
+    <div style={{ height: "100%", background: isDark ? "#0A0A0C" : "#FFF4EB", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden", position: "relative" }}>
       <StatusBar isDark={isDark} />
       {/* Particles */}
       {[...Array(20)].map((_, i) => (
@@ -204,7 +204,7 @@ export function MatchSuccessScreen({ isDark }: ScreenProps) {
             width: 8,
             height: 8,
             borderRadius: 9999,
-            background: ["var(--primary)", "var(--brand-700)", "#2BD171", "#4DABF7", "#FBB040", "#8B5CF6"][i % 6],
+            background: ["#FF7A3D", "#FF4D8D", "#2BD171", "#4DABF7", "#FBB040", "#8B5CF6"][i % 6],
             top: `${Math.random() * 100}%`,
             left: `${Math.random() * 100}%`,
             opacity: 0.7,
@@ -216,7 +216,7 @@ export function MatchSuccessScreen({ isDark }: ScreenProps) {
         {/* Overlapping avatars */}
         <div style={{ display: "flex", alignItems: "center" }}>
           <Avatar name="我" size={80} isDark={isDark} />
-          <div style={{ width: 40, height: 40, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1, margin: "0 -8px", boxShadow: "0 4px 16px rgba(139,92,246,0.5)" }}>
+          <div style={{ width: 40, height: 40, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1, margin: "0 -8px", boxShadow: "0 4px 16px rgba(255,122,61,0.5)" }}>
             <Heart size={20} color="#FFFFFF" fill="#FFFFFF" />
           </div>
           <Avatar name="小美" size={80} isDark={isDark} />
@@ -228,14 +228,14 @@ export function MatchSuccessScreen({ isDark }: ScreenProps) {
         </div>
 
         <div style={{ borderRadius: 16, background: isDark ? "#1E1E25" : "#FFFFFF", border: `1px solid ${border(isDark)}`, padding: 16, width: "100%" }}>
-          <div style={{ fontSize: 13, color: "var(--primary)", fontWeight: 600, marginBottom: 6 }}>💫 契合度 87%</div>
+          <div style={{ fontSize: 13, color: "#FF7A3D", fontWeight: 600, marginBottom: 6 }}>💫 契合度 87%</div>
           <div style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057", lineHeight: 1.6 }}>
             你们共同热爱户外探险和策略游戏，有很多共同话题等着你们探索！
           </div>
         </div>
 
         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 6px 20px rgba(139,92,246,0.4)" }}>
+          <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 6px 20px rgba(255,122,61,0.4)" }}>
             <Zap size={18} color="#FFFFFF" />
             <span style={{ fontSize: 16, fontWeight: 700, color: "#FFFFFF", marginLeft: 8 }}>开始AI破冰</span>
           </div>
@@ -255,11 +255,11 @@ export function HandshakeWaitingScreen({ isDark }: ScreenProps) {
       <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 32, padding: "0 32px" }}>
         {/* Animated ring */}
         <div style={{ position: "relative", width: 140, height: 140 }}>
-          <div style={{ position: "absolute", inset: 0, borderRadius: 9999, border: "2px solid rgba(139,92,246,0.2)", animation: "spin 2s linear infinite" }} />
-          <div style={{ position: "absolute", inset: 8, borderRadius: 9999, border: "2px dashed rgba(124,58,237,0.2)", animation: "spin 3s linear infinite reverse" }} />
+          <div style={{ position: "absolute", inset: 0, borderRadius: 9999, border: "2px solid rgba(255,122,61,0.2)", animation: "spin 2s linear infinite" }} />
+          <div style={{ position: "absolute", inset: 8, borderRadius: 9999, border: "2px dashed rgba(255,77,141,0.2)", animation: "spin 3s linear infinite reverse" }} />
           <div style={{
             position: "absolute", inset: 0, borderRadius: 9999,
-            background: "linear-gradient(135deg, rgba(139,92,246,0.08), rgba(124,58,237,0.08))",
+            background: "linear-gradient(135deg, rgba(255,122,61,0.08), rgba(255,77,141,0.08))",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             <span style={{ fontSize: 52 }}>🤝</span>
@@ -285,7 +285,7 @@ export function HandshakeWaitingScreen({ isDark }: ScreenProps) {
                 background: step.done ? "#2BD171" : (isDark ? "#2A2A33" : "#E9ECEF"),
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
-                {step.done ? <span style={{ fontSize: 11, color: "#FFFFFF" }}>✓</span> : <div style={{ width: 8, height: 8, borderRadius: 9999, background: "var(--primary)" }} />}
+                {step.done ? <span style={{ fontSize: 11, color: "#FFFFFF" }}>✓</span> : <div style={{ width: 8, height: 8, borderRadius: 9999, background: "#FF7A3D" }} />}
               </div>
               <span style={{ fontSize: 13, color: step.done ? text(isDark) : sub(isDark) }}>{step.label}</span>
             </div>
@@ -319,8 +319,8 @@ export function TopicSelectionScreen({ isDark }: ScreenProps) {
             key={t.title}
             style={{
               borderRadius: 12,
-              background: t.both ? (isDark ? "rgba(139,92,246,0.06)" : "rgba(139,92,246,0.03)") : card(isDark),
-              border: t.both ? "1.5px solid rgba(139,92,246,0.4)" : `1px solid ${border(isDark)}`,
+              background: t.both ? (isDark ? "rgba(255,122,61,0.06)" : "rgba(255,122,61,0.03)") : card(isDark),
+              border: t.both ? "1.5px solid rgba(255,122,61,0.4)" : `1px solid ${border(isDark)}`,
               padding: "14px 16px", marginBottom: 10,
               cursor: "pointer",
             }}
@@ -329,12 +329,12 @@ export function TopicSelectionScreen({ isDark }: ScreenProps) {
               <span style={{ fontSize: 28 }}>{t.emoji}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: text(isDark) }}>{t.title}</div>
-                <div style={{ fontSize: 12, color: t.both ? "var(--primary)" : sub(isDark), marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: t.both ? "#FF7A3D" : sub(isDark), marginTop: 2 }}>
                   {t.both ? "✨ " : ""}{t.note}
                 </div>
               </div>
               {t.both && (
-                <div style={{ borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", padding: "3px 8px" }}>
+                <div style={{ borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", padding: "3px 8px" }}>
                   <span style={{ fontSize: 10, fontWeight: 700, color: "#FFFFFF" }}>双方共鸣</span>
                 </div>
               )}
@@ -349,7 +349,7 @@ export function TopicSelectionScreen({ isDark }: ScreenProps) {
       </div>
 
       <div style={{ padding: "12px 16px 40px" }}>
-        <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+        <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <span style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF" }}>用这个话题开始破冰 🔥</span>
         </div>
       </div>

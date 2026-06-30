@@ -17,7 +17,7 @@ const tabs = [
 export function TabBar({ isDark, activeTab, onTabChange, unreadCounts = {} }: TabBarProps) {
   const bg = isDark ? "#15151A" : "#FFFFFF";
   const borderColor = isDark ? "#2A2A33" : "#E9ECEF";
-  const activeColor = "var(--primary)";
+  const activeColor = "#FF7A3D";
   const inactiveColor = isDark ? "#7C7C88" : "#868E96";
 
   return (

@@ -231,7 +231,7 @@ export default function App() {
 
           {/* Brand */}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ width: 24, height: 24, borderRadius: 6, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 24, height: 24, borderRadius: 6, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <span style={{ fontSize: 12 }}>🤝</span>
             </div>
             <span style={{ fontSize: 15, fontWeight: 700, color: isDark ? "#FFFFFF" : "#212529" }}>队友 Design System</span>
@@ -353,7 +353,7 @@ export default function App() {
               width: 36,
               height: 36,
               borderRadius: 8,
-              background: currentScreen.startsWith(cat.id + "/") ? (isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)") : "transparent",
+              background: currentScreen.startsWith(cat.id + "/") ? (isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)") : "transparent",
               border: "none",
               cursor: "pointer",
               display: "flex",

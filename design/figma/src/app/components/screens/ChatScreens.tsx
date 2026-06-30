@@ -28,7 +28,7 @@ export function ChatListEmptyScreen({ isDark }: ScreenProps) {
           <div style={{ fontSize: 18, fontWeight: 700, color: text(isDark) }}>还没有对话</div>
           <div style={{ fontSize: 14, color: sub(isDark), marginTop: 6 }}>先和你的AI队友打个招呼吧</div>
         </div>
-        <div style={{ height: 44, borderRadius: 12, background: "var(--brand-gradient)", padding: "0 24px", display: "flex", alignItems: "center", cursor: "pointer" }}>
+        <div style={{ height: 44, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)", padding: "0 24px", display: "flex", alignItems: "center", cursor: "pointer" }}>
           <span style={{ fontSize: 15, fontWeight: 600, color: "#FFFFFF" }}>开始聊天 ✨</span>
         </div>
       </div>
@@ -65,7 +65,7 @@ export function ChatListNormalScreen({ isDark }: ScreenProps) {
               gap: 14,
               padding: "12px 16px",
               borderBottom: `1px solid ${isDark ? "rgba(42,42,51,0.5)" : "rgba(233,236,239,0.5)"}`,
-              background: chat.unread ? (isDark ? "rgba(139,92,246,0.04)" : "rgba(139,92,246,0.02)") : "transparent",
+              background: chat.unread ? (isDark ? "rgba(255,122,61,0.04)" : "rgba(255,122,61,0.02)") : "transparent",
               cursor: "pointer",
             }}
           >
@@ -74,7 +74,7 @@ export function ChatListNormalScreen({ isDark }: ScreenProps) {
               {(chat as any).isIcebreak && (
                 <div style={{
                   position: "absolute", bottom: -2, right: -2,
-                  borderRadius: 9999, background: "var(--primary)",
+                  borderRadius: 9999, background: "#FF7A3D",
                   padding: "1px 4px", fontSize: 9, fontWeight: 700, color: "#FFFFFF",
                   border: `2px solid ${bg(isDark)}`,
                 }}>🔥</div>
@@ -85,13 +85,13 @@ export function ChatListNormalScreen({ isDark }: ScreenProps) {
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ fontSize: 15, fontWeight: 600, color: text(isDark) }}>{chat.name}</span>
                   {chat.isAI && (
-                    <div style={{ borderRadius: 4, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", padding: "1px 5px" }}>
+                    <div style={{ borderRadius: 4, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", padding: "1px 5px" }}>
                       <span style={{ fontSize: 10, fontWeight: 700, color: "#FFFFFF" }}>AI队友</span>
                     </div>
                   )}
                   {(chat as any).isIcebreak && (
-                    <div style={{ borderRadius: 4, background: isDark ? "rgba(139,92,246,0.2)" : "rgba(139,92,246,0.1)", padding: "1px 5px" }}>
-                      <span style={{ fontSize: 10, color: "var(--primary)" }}>🔥破冰中</span>
+                    <div style={{ borderRadius: 4, background: isDark ? "rgba(255,122,61,0.2)" : "rgba(255,122,61,0.1)", padding: "1px 5px" }}>
+                      <span style={{ fontSize: 10, color: "#FF7A3D" }}>🔥破冰中</span>
                     </div>
                   )}
                 </div>
@@ -126,22 +126,22 @@ export function ChatListIcebreakScreen({ isDark }: ScreenProps) {
 
       {/* Icebreak section header */}
       <div style={{ padding: "12px 16px 8px", display: "flex", alignItems: "center", gap: 8 }}>
-        <div style={{ width: 4, height: 16, borderRadius: 2, background: "var(--primary)" }} />
+        <div style={{ width: 4, height: 16, borderRadius: 2, background: "#FF7A3D" }} />
         <span style={{ fontSize: 12, fontWeight: 600, color: sub(isDark), letterSpacing: 0.5 }}>破冰中 · AI替身正在工作</span>
       </div>
 
       <div style={{ padding: "0 16px 8px" }}>
         <div style={{
           display: "flex", alignItems: "center", gap: 14, padding: "12px 14px",
-          borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.05)",
-          border: "1px solid rgba(139,92,246,0.2)", cursor: "pointer",
+          borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.05)",
+          border: "1px solid rgba(255,122,61,0.2)", cursor: "pointer",
         }}>
           <div style={{ position: "relative" }}>
             <Avatar name="小美" size={50} isDark={isDark} />
             <div style={{
               position: "absolute", bottom: -2, right: -2,
               width: 20, height: 20, borderRadius: 9999,
-              background: "linear-gradient(135deg, var(--primary), var(--brand-700))",
+              background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)",
               border: `2px solid ${bg(isDark)}`,
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
@@ -151,11 +151,11 @@ export function ChatListIcebreakScreen({ isDark }: ScreenProps) {
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span style={{ fontSize: 15, fontWeight: 600, color: text(isDark) }}>小美</span>
-              <span style={{ fontSize: 12, color: "var(--primary)", fontWeight: 500 }}>第2/3轮</span>
+              <span style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 500 }}>第2/3轮</span>
             </div>
             <div style={{ fontSize: 13, color: sub(isDark), marginTop: 2 }}>AI替身: 你平时怎么放松的？</div>
             <div style={{ marginTop: 6, display: "flex", gap: 8 }}>
-              <div style={{ height: 4, flex: 2, borderRadius: 2, background: "var(--primary)" }} />
+              <div style={{ height: 4, flex: 2, borderRadius: 2, background: "#FF7A3D" }} />
               <div style={{ height: 4, flex: 1, borderRadius: 2, background: isDark ? "#2A2A33" : "#E9ECEF" }} />
             </div>
           </div>
@@ -203,14 +203,14 @@ export function ChatDetailAIScreen({ isDark }: ScreenProps) {
     <div style={{ height: "100%", background: bg(isDark), display: "flex", flexDirection: "column" }}>
       <StatusBar isDark={isDark} />
       <div style={{ height: 56, display: "flex", alignItems: "center", padding: "0 16px", borderBottom: `1px solid ${border(isDark)}`, gap: 12, background: isDark ? "rgba(21,21,26,0.95)" : "rgba(255,255,255,0.95)", backdropFilter: "blur(20px)" }}>
-        <div style={{ width: 40, height: 40, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px rgba(139,92,246,0.3), 0 0 0 4px rgba(124,58,237,0.15)" }}>
+        <div style={{ width: 40, height: 40, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px rgba(255,122,61,0.3), 0 0 0 4px rgba(255,77,141,0.15)" }}>
           <span style={{ fontSize: 20 }}>🤖</span>
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 16, fontWeight: 600, color: text(isDark) }}>AI队友</div>
           <div style={{ fontSize: 12, color: "#2BD171" }}>● 画像更新中</div>
         </div>
-        <Sparkles size={22} color="var(--primary)" />
+        <Sparkles size={22} color="#FF7A3D" />
         <MoreHorizontal size={22} color={isDark ? "#7C7C88" : "#868E96"} />
       </div>
 
@@ -228,10 +228,10 @@ export function ChatDetailAIScreen({ isDark }: ScreenProps) {
           <div style={{ flex: 1, minHeight: 44, borderRadius: "12px 12px 4px 12px", background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", padding: "0 14px" }}>
             <span style={{ fontSize: 14, color: sub(isDark) }}>说点什么...</span>
           </div>
-          <button style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 2px 8px rgba(139,92,246,0.4)" }}>
+          <button style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 2px 8px rgba(255,122,61,0.4)" }}>
             <Sparkles size={16} color="#FFFFFF" />
           </button>
-          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "var(--primary)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "#FF7A3D", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <Mic size={20} color="#FFFFFF" />
           </button>
         </div>
@@ -264,12 +264,12 @@ export function ChatDetailIcebreakScreen({ isDark }: ScreenProps) {
       </div>
 
       {/* Icebreak status bar */}
-      <div style={{ height: 36, background: isDark ? "rgba(139,92,246,0.1)" : "rgba(139,92,246,0.06)", borderBottom: `1px solid rgba(139,92,246,0.2)`, display: "flex", alignItems: "center", padding: "0 16px", gap: 8 }}>
+      <div style={{ height: 36, background: isDark ? "rgba(255,122,61,0.1)" : "rgba(255,122,61,0.06)", borderBottom: `1px solid rgba(255,122,61,0.2)`, display: "flex", alignItems: "center", padding: "0 16px", gap: 8 }}>
         <span style={{ fontSize: 12 }}>🔥</span>
-        <span style={{ fontSize: 12, color: "var(--primary)", fontWeight: 500 }}>AI替身破冰中（第2/3轮）</span>
+        <span style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 500 }}>AI替身破冰中（第2/3轮）</span>
         <div style={{ flex: 1 }} />
         <div style={{ display: "flex", gap: 4 }}>
-          {[0,1,2].map(i => <div key={i} style={{ width: 20, height: 4, borderRadius: 2, background: i < 2 ? "var(--primary)" : (isDark ? "#2A2A33" : "#E9ECEF") }} />)}
+          {[0,1,2].map(i => <div key={i} style={{ width: 20, height: 4, borderRadius: 2, background: i < 2 ? "#FF7A3D" : (isDark ? "#2A2A33" : "#E9ECEF") }} />)}
         </div>
       </div>
 
@@ -285,7 +285,7 @@ export function ChatDetailIcebreakScreen({ isDark }: ScreenProps) {
           <div style={{ fontSize: 13, fontWeight: 700, color: text(isDark), marginBottom: 10 }}>🤝 握手结果 · 共同话题TOP3</div>
           {[{ rank: 1, topic: "户外徒步", note: "都热爱自然" }, { rank: 2, topic: "策略游戏", note: "都是竞技型" }, { rank: 3, topic: "独立电影", note: "品味相近" }].map(t => (
             <div key={t.rank} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-              <div style={{ width: 22, height: 22, borderRadius: 9999, background: t.rank === 1 ? "var(--primary)" : (isDark ? "#2A2A33" : "#E9ECEF"), display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 22, height: 22, borderRadius: 9999, background: t.rank === 1 ? "#FF7A3D" : (isDark ? "#2A2A33" : "#E9ECEF"), display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: t.rank === 1 ? "#FFFFFF" : sub(isDark) }}>{t.rank}</span>
               </div>
               <div>
@@ -305,10 +305,10 @@ export function ChatDetailIcebreakScreen({ isDark }: ScreenProps) {
           <div style={{ flex: 1, minHeight: 44, borderRadius: "12px 12px 4px 12px", background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", padding: "0 14px" }}>
             <span style={{ fontSize: 14, color: sub(isDark) }}>说点什么...</span>
           </div>
-          <button style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Sparkles size={16} color="#FFFFFF" />
           </button>
-          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "var(--primary)", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "#FF7A3D", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <ChevronRight size={20} color="#FFFFFF" />
           </button>
         </div>
@@ -355,7 +355,7 @@ export function ChatDetailHumanScreen({ isDark }: ScreenProps) {
           <div style={{ flex: 1, minHeight: 44, borderRadius: "12px 12px 4px 12px", background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", padding: "0 14px" }}>
             <span style={{ fontSize: 14, color: sub(isDark) }}>说点什么...</span>
           </div>
-          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "var(--primary)", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "#FF7A3D", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <ChevronRight size={20} color="#FFFFFF" />
           </button>
         </div>
@@ -374,28 +374,28 @@ export function HandshakeResultCardScreen({ isDark }: ScreenProps) {
       </div>
 
       <div style={{ borderRadius: 20, background: card(isDark), overflow: "hidden", flex: 1, boxShadow: isDark ? "0 4px 24px rgba(0,0,0,0.4)" : "0 4px 24px rgba(0,0,0,0.08)" }}>
-        <div style={{ height: 2, background: "var(--brand-gradient)" }} />
+        <div style={{ height: 2, background: "linear-gradient(90deg, #FF7A3D, #FF4D8D)" }} />
         <div style={{ padding: 20 }}>
           {/* Avatars */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
             <Avatar name="我" size={48} isDark={isDark} isAI={false} />
-            <div style={{ flex: 1, height: 2, background: "var(--brand-gradient)" }} />
-            <div style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ flex: 1, height: 2, background: "linear-gradient(90deg, #FF7A3D, #FF4D8D)" }} />
+            <div style={{ width: 36, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <span style={{ fontSize: 16 }}>💫</span>
             </div>
-            <div style={{ flex: 1, height: 2, background: "linear-gradient(90deg, var(--brand-700), var(--primary))" }} />
+            <div style={{ flex: 1, height: 2, background: "linear-gradient(90deg, #FF4D8D, #FF7A3D)" }} />
             <Avatar name="小美" size={48} isDark={isDark} />
           </div>
 
           {/* Match score */}
           <div style={{ textAlign: "center", marginBottom: 20 }}>
-            <div style={{ fontSize: 48, fontWeight: 800, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>87%</div>
+            <div style={{ fontSize: 48, fontWeight: 800, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>87%</div>
             <div style={{ fontSize: 14, color: sub(isDark) }}>契合度</div>
           </div>
 
           {/* Her portrait */}
           <div style={{ borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", padding: 14, marginBottom: 16 }}>
-            <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 8 }}>✨ 对方画像摘要</div>
+            <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 8 }}>✨ 对方画像摘要</div>
             <div style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057", lineHeight: 1.6 }}>
               小美是一个充满活力的户外探险者，同时也有细腻的内心世界。她欣赏真诚的交流，喜欢有共同话题的深度连接。在团队中，她往往是组织者，同时也是最好的倾听者。
             </div>
@@ -406,19 +406,19 @@ export function HandshakeResultCardScreen({ isDark }: ScreenProps) {
             <div style={{ fontSize: 13, fontWeight: 600, color: text(isDark), marginBottom: 12 }}>共同话题 TOP3</div>
             {[{ rank: 1, topic: "户外徒步与自然探索", tag: "强共鸣" }, { rank: 2, topic: "策略游戏", tag: "中度" }, { rank: 3, topic: "独立电影", tag: "中度" }].map(t => (
               <div key={t.rank} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, padding: "10px 12px", borderRadius: 10, background: isDark ? "#2A2A33" : "#F8F9FA" }}>
-                <div style={{ width: 28, height: 28, borderRadius: 9999, background: t.rank === 1 ? "linear-gradient(135deg, var(--primary), var(--brand-700))" : (isDark ? "#3A3A45" : "#E9ECEF"), display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: 28, height: 28, borderRadius: 9999, background: t.rank === 1 ? "linear-gradient(135deg, #FF7A3D, #FF4D8D)" : (isDark ? "#3A3A45" : "#E9ECEF"), display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <span style={{ fontSize: 12, fontWeight: 800, color: t.rank === 1 ? "#FFFFFF" : sub(isDark) }}>{t.rank}</span>
                 </div>
                 <span style={{ fontSize: 14, fontWeight: 500, color: text(isDark), flex: 1 }}>{t.topic}</span>
-                <div style={{ borderRadius: 4, background: t.rank === 1 ? "rgba(139,92,246,0.15)" : (isDark ? "#2A2A33" : "#E9ECEF"), padding: "2px 8px" }}>
-                  <span style={{ fontSize: 11, color: t.rank === 1 ? "var(--primary)" : sub(isDark) }}>{t.tag}</span>
+                <div style={{ borderRadius: 4, background: t.rank === 1 ? "rgba(255,122,61,0.15)" : (isDark ? "#2A2A33" : "#E9ECEF"), padding: "2px 8px" }}>
+                  <span style={{ fontSize: 11, color: t.rank === 1 ? "#FF7A3D" : sub(isDark) }}>{t.tag}</span>
                 </div>
               </div>
             ))}
           </div>
 
           <div style={{ display: "flex", gap: 10 }}>
-            <div style={{ flex: 1, height: 44, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <div style={{ flex: 1, height: 44, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
               <span style={{ fontSize: 14, fontWeight: 600, color: "#FFFFFF" }}>选择话题开聊</span>
             </div>
             <div style={{ height: 44, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "0 14px", display: "flex", alignItems: "center" }}>
@@ -475,8 +475,8 @@ export function TakeoverBannerScreen({ isDark }: ScreenProps) {
         <MoreHorizontal size={22} color={isDark ? "#7C7C88" : "#868E96"} />
       </div>
 
-      <div style={{ height: 36, background: isDark ? "rgba(139,92,246,0.12)" : "rgba(139,92,246,0.08)", display: "flex", alignItems: "center", paddingLeft: 16 }}>
-        <span style={{ fontSize: 12, color: "var(--primary)" }}>🔥 AI替身破冰中（第3/3轮）· 最后一轮</span>
+      <div style={{ height: 36, background: isDark ? "rgba(255,122,61,0.12)" : "rgba(255,122,61,0.08)", display: "flex", alignItems: "center", paddingLeft: 16 }}>
+        <span style={{ fontSize: 12, color: "#FF7A3D" }}>🔥 AI替身破冰中（第3/3轮）· 最后一轮</span>
       </div>
 
       <div style={{ flex: 1, padding: "12px 16px", overflowY: "auto" }}>
@@ -487,7 +487,7 @@ export function TakeoverBannerScreen({ isDark }: ScreenProps) {
 
       {/* Takeover banner - non-dismissible after round 3 */}
       <div style={{ padding: "0 16px 16px" }}>
-        <div style={{ borderRadius: 16, background: "var(--brand-gradient)", padding: "16px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 4px 20px rgba(139,92,246,0.4)" }}>
+        <div style={{ borderRadius: 16, background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 100%)", padding: "16px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 4px 20px rgba(255,122,61,0.4)" }}>
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
               <span style={{ fontSize: 18 }}>⚡</span>
@@ -496,7 +496,7 @@ export function TakeoverBannerScreen({ isDark }: ScreenProps) {
             <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)" }}>破冰已完成，真人接管对话</div>
           </div>
           <div style={{ borderRadius: 9999, background: "#FFFFFF", padding: "10px 18px", cursor: "pointer" }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: "var(--primary)" }}>接管对话</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: "#FF7A3D" }}>接管对话</span>
           </div>
         </div>
       </div>
@@ -545,7 +545,7 @@ export function CircuitBreakerModalScreen({ isDark }: ScreenProps) {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
               <span style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF" }}>等待真人接管</span>
             </div>
             <div style={{ height: 52, borderRadius: 12, background: isDark ? "#1E1E25" : "#F1F3F5", border: `1.5px solid ${border(isDark)}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
@@ -655,7 +655,7 @@ export function MessageRecalledScreen({ isDark }: ScreenProps) {
 
         {/* Recalled AI message */}
         <div style={{ display: "flex", justifyContent: "flex-start", margin: "4px 0", gap: 8 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <span style={{ fontSize: 14 }}>🤖</span>
           </div>
           <span style={{ fontSize: 13, color: sub(isDark), fontStyle: "italic", alignSelf: "center" }}>AI队友已撤回一条消息</span>
@@ -704,7 +704,7 @@ export function ImageMessageScreen({ isDark }: ScreenProps) {
             </div>
             {/* Progress bar */}
             <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 3, background: isDark ? "#2A2A33" : "#E9ECEF" }}>
-              <div style={{ width: "65%", height: "100%", background: "var(--primary)", borderRadius: 1.5 }} />
+              <div style={{ width: "65%", height: "100%", background: "#FF7A3D", borderRadius: 1.5 }} />
             </div>
           </div>
         </div>
@@ -718,7 +718,7 @@ export function ImageMessageScreen({ isDark }: ScreenProps) {
           <div style={{ flex: 1, height: 44, borderRadius: "12px 12px 4px 12px", background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", paddingLeft: 14 }}>
             <span style={{ fontSize: 14, color: sub(isDark) }}>说点什么...</span>
           </div>
-          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "var(--primary)", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button style={{ width: 44, height: 44, borderRadius: 9999, background: "#FF7A3D", border: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <ChevronRight size={20} color="#FFFFFF" />
           </button>
         </div>

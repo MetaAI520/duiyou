@@ -24,8 +24,8 @@ function CircularProgress({ value, size = 100, color, isDark }: { value: number;
 
 export function RelationshipDetailScreen({ isDark }: ScreenProps) {
   const dims = [
-    { label: "互动频率", value: 82, color: "var(--primary)" },
-    { label: "情感深度", value: 74, color: "var(--brand-700)" },
+    { label: "互动频率", value: 82, color: "#FF7A3D" },
+    { label: "情感深度", value: 74, color: "#FF4D8D" },
     { label: "话题多样性", value: 68, color: "#2BD171" },
     { label: "相互了解", value: 90, color: "#4DABF7" },
   ];
@@ -53,7 +53,7 @@ export function RelationshipDetailScreen({ isDark }: ScreenProps) {
             </div>
           </div>
           <div style={{ position: "relative" }}>
-            <CircularProgress value={78} size={80} color="var(--primary)" isDark={isDark} />
+            <CircularProgress value={78} size={80} color="#FF7A3D" isDark={isDark} />
             <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <div style={{ textAlign: "center" }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: text(isDark) }}>78</div>
@@ -80,11 +80,11 @@ export function RelationshipDetailScreen({ isDark }: ScreenProps) {
         </div>
 
         {/* Reminder card */}
-        <div style={{ borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.05)", border: "1px solid rgba(139,92,246,0.2)", padding: "14px 16px", marginBottom: 12 }}>
-          <div style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, marginBottom: 6 }}>📅 AI提醒</div>
+        <div style={{ borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.05)", border: "1px solid rgba(255,122,61,0.2)", padding: "14px 16px", marginBottom: 12 }}>
+          <div style={{ fontSize: 12, color: "#FF7A3D", fontWeight: 600, marginBottom: 6 }}>📅 AI提醒</div>
           <div style={{ fontSize: 13, color: isDark ? "#D8D8E0" : "#495057" }}>距离你们上次聊天已过去 3 天，是时候打个招呼了！</div>
           <div style={{ fontSize: 12, color: sub(isDark), marginTop: 6 }}>上次互动：6月20日 · 聊了爬山计划</div>
-          <div style={{ height: 36, borderRadius: 8, background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", marginTop: 10, cursor: "pointer" }}>
+          <div style={{ height: 36, borderRadius: 8, background: "#FF7A3D", display: "flex", alignItems: "center", justifyContent: "center", marginTop: 10, cursor: "pointer" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>💬 去聊天</span>
           </div>
         </div>
@@ -131,7 +131,7 @@ export function RelationshipGradientScreen({ isDark }: ScreenProps) {
                 <span style={{ fontSize: 12, fontWeight: 600, color: "#FFFFFF" }}>{g.level}</span>
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, color: g.current ? "var(--primary)" : text(isDark), fontWeight: g.current ? 600 : 400 }}>
+                <div style={{ fontSize: 13, color: g.current ? "#FF7A3D" : text(isDark), fontWeight: g.current ? 600 : 400 }}>
                   {g.level} {g.current && "← 当前"}
                 </div>
                 <div style={{ fontSize: 11, color: sub(isDark), marginTop: 1 }}>{g.desc}</div>
@@ -175,8 +175,8 @@ export function RelationshipReminderScreen({ isDark }: ScreenProps) {
             key={r.name}
             style={{
               borderRadius: 12, marginBottom: 12,
-              background: r.urgent ? (isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.04)") : card(isDark),
-              border: `${r.urgent ? 1.5 : 1}px solid ${r.urgent ? "rgba(139,92,246,0.3)" : border(isDark)}`,
+              background: r.urgent ? (isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.04)") : card(isDark),
+              border: `${r.urgent ? 1.5 : 1}px solid ${r.urgent ? "rgba(255,122,61,0.3)" : border(isDark)}`,
               padding: 16,
             }}
           >
@@ -187,8 +187,8 @@ export function RelationshipReminderScreen({ isDark }: ScreenProps) {
                 <div style={{ fontSize: 12, color: sub(isDark), marginTop: 2 }}>上次互动：{r.last}</div>
               </div>
               {r.urgent ? (
-                <div style={{ borderRadius: 9999, background: "rgba(139,92,246,0.15)", padding: "3px 8px" }}>
-                  <span style={{ fontSize: 11, color: "var(--primary)" }}>⚡ 该联系了</span>
+                <div style={{ borderRadius: 9999, background: "rgba(255,122,61,0.15)", padding: "3px 8px" }}>
+                  <span style={{ fontSize: 11, color: "#FF7A3D" }}>⚡ 该联系了</span>
                 </div>
               ) : (
                 <div style={{ borderRadius: 9999, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "3px 8px" }}>
@@ -203,7 +203,7 @@ export function RelationshipReminderScreen({ isDark }: ScreenProps) {
             </div>
 
             <div style={{ display: "flex", gap: 8 }}>
-              <div style={{ flex: 1, height: 36, borderRadius: 9999, background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              <div style={{ flex: 1, height: 36, borderRadius: 9999, background: "#FF7A3D", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>💬 {r.action}</span>
               </div>
               <div style={{ width: 36, height: 36, borderRadius: 9999, background: isDark ? "#1E1E25" : "#F1F3F5", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
@@ -235,15 +235,15 @@ export function RelationshipAdviceScreen({ isDark }: ScreenProps) {
         {advices.map((a) => (
           <div key={a.title} style={{ borderRadius: 12, background: card(isDark), border: `1px solid ${border(isDark)}`, padding: 16, marginBottom: 12 }}>
             <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-              <div style={{ borderRadius: 4, background: isDark ? "rgba(139,92,246,0.12)" : "rgba(139,92,246,0.06)", padding: "2px 8px", display: "flex", gap: 4 }}>
+              <div style={{ borderRadius: 4, background: isDark ? "rgba(255,122,61,0.12)" : "rgba(255,122,61,0.06)", padding: "2px 8px", display: "flex", gap: 4 }}>
                 <span style={{ fontSize: 11 }}>{a.icon}</span>
-                <span style={{ fontSize: 11, color: "var(--primary)" }}>{a.type}</span>
+                <span style={{ fontSize: 11, color: "#FF7A3D" }}>{a.type}</span>
               </div>
             </div>
             <div style={{ fontSize: 14, fontWeight: 600, color: text(isDark), marginBottom: 8 }}>{a.title}</div>
             <div style={{ fontSize: 13, color: isDark ? "#A6A6B0" : "#495057", lineHeight: 1.6, marginBottom: 14 }}>{a.desc}</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <div style={{ flex: 2, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              <div style={{ flex: 2, height: 36, borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF" }}>✓ {a.action}</span>
               </div>
               <div style={{ flex: 1, height: 36, borderRadius: 9999, background: isDark ? "#1E1E25" : "#F1F3F5", border: `1px solid ${border(isDark)}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>

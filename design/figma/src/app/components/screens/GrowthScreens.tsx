@@ -23,8 +23,8 @@ export function ShareCardPortraitScreen({ isDark }: ScreenProps) {
         <div
           style={{
             width: "100%", maxWidth: 320, borderRadius: 20,
-            background: "linear-gradient(135deg, var(--primary) 0%, var(--brand-700) 60%, #8B5CF6 100%)",
-            padding: 2, boxShadow: "0 12px 40px rgba(139,92,246,0.4)",
+            background: "linear-gradient(135deg, #FF7A3D 0%, #FF4D8D 60%, #8B5CF6 100%)",
+            padding: 2, boxShadow: "0 12px 40px rgba(255,122,61,0.4)",
           }}
         >
           <div style={{ borderRadius: 18, background: isDark ? "#0A0A0C" : "#FFFFFF", padding: 20 }}>
@@ -34,7 +34,7 @@ export function ShareCardPortraitScreen({ isDark }: ScreenProps) {
               <div>
                 <div style={{ fontSize: 18, fontWeight: 700, color: text(isDark) }}>Alex</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 3 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: 9999, background: "var(--primary)" }} />
+                  <div style={{ width: 6, height: 6, borderRadius: 9999, background: "#FF7A3D" }} />
                   <span style={{ fontSize: 12, color: sub(isDark) }}>探索型协作者</span>
                 </div>
               </div>
@@ -48,8 +48,8 @@ export function ShareCardPortraitScreen({ isDark }: ScreenProps) {
             {/* Tags */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
               {["游戏玩家", "户外探险", "重视陪伴", "策略思维", "深夜活跃"].map(t => (
-                <div key={t} style={{ borderRadius: 4, background: isDark ? "rgba(139,92,246,0.15)" : "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.25)", padding: "3px 8px" }}>
-                  <span style={{ fontSize: 11, color: "var(--primary)" }}>{t}</span>
+                <div key={t} style={{ borderRadius: 4, background: isDark ? "rgba(255,122,61,0.15)" : "rgba(255,122,61,0.08)", border: "1px solid rgba(255,122,61,0.25)", padding: "3px 8px" }}>
+                  <span style={{ fontSize: 11, color: "#FF7A3D" }}>{t}</span>
                 </div>
               ))}
             </div>
@@ -58,7 +58,7 @@ export function ShareCardPortraitScreen({ isDark }: ScreenProps) {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px", borderRadius: 10, background: isDark ? "#1E1E25" : "#F1F3F5" }}>
               <div>
                 <div style={{ fontSize: 11, color: sub(isDark), marginBottom: 3 }}>📎 邀请码</div>
-                <div style={{ borderRadius: 9999, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", padding: "4px 12px", display: "inline-block" }}>
+                <div style={{ borderRadius: 9999, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", padding: "4px 12px", display: "inline-block" }}>
                   <span style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", letterSpacing: 1 }}>ALEX8888</span>
                 </div>
               </div>
@@ -77,7 +77,7 @@ export function ShareCardPortraitScreen({ isDark }: ScreenProps) {
 
         {/* Actions */}
         <div style={{ width: "100%", marginTop: 24, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, cursor: "pointer" }}>
+          <div style={{ height: 52, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, cursor: "pointer" }}>
             <Share2 size={18} color="#FFFFFF" />
             <span style={{ fontSize: 15, fontWeight: 600, color: "#FFFFFF" }}>分享到社交媒体</span>
           </div>
@@ -162,12 +162,12 @@ export function ShareCardHighlightScreen({ isDark }: ScreenProps) {
 
 export function InviteLandingScreen({ isDark }: ScreenProps) {
   return (
-    <div style={{ height: "100%", background: isDark ? "#0A0A0C" : "var(--brand-50)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div style={{ height: "100%", background: isDark ? "#0A0A0C" : "#FFF4EB", display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <StatusBar isDark={isDark} />
       <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
         {/* Hero */}
         <div style={{ padding: "32px 24px 24px", textAlign: "center" }}>
-          <div style={{ width: 72, height: 72, borderRadius: 20, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "0 8px 24px rgba(139,92,246,0.4)" }}>
+          <div style={{ width: 72, height: 72, borderRadius: 20, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "0 8px 24px rgba(255,122,61,0.4)" }}>
             <span style={{ fontSize: 32 }}>🤝</span>
           </div>
           <div style={{ fontSize: 26, fontWeight: 800, color: text(isDark), letterSpacing: -0.5 }}>你的朋友邀请你</div>
@@ -188,8 +188,8 @@ export function InviteLandingScreen({ isDark }: ScreenProps) {
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {["游戏玩家", "户外探险", "重视陪伴"].map(t => (
-              <div key={t} style={{ borderRadius: 4, background: isDark ? "rgba(139,92,246,0.12)" : "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.2)", padding: "3px 8px" }}>
-                <span style={{ fontSize: 11, color: "var(--primary)" }}>{t}</span>
+              <div key={t} style={{ borderRadius: 4, background: isDark ? "rgba(255,122,61,0.12)" : "rgba(255,122,61,0.06)", border: "1px solid rgba(255,122,61,0.2)", padding: "3px 8px" }}>
+                <span style={{ fontSize: 11, color: "#FF7A3D" }}>{t}</span>
               </div>
             ))}
           </div>
@@ -213,11 +213,11 @@ export function InviteLandingScreen({ isDark }: ScreenProps) {
         </div>
 
         {/* Invite code */}
-        <div style={{ margin: "0 20px 24px", padding: "14px 16px", borderRadius: 12, background: isDark ? "rgba(139,92,246,0.08)" : "rgba(139,92,246,0.05)", border: "1px solid rgba(139,92,246,0.2)" }}>
+        <div style={{ margin: "0 20px 24px", padding: "14px 16px", borderRadius: 12, background: isDark ? "rgba(255,122,61,0.08)" : "rgba(255,122,61,0.05)", border: "1px solid rgba(255,122,61,0.2)" }}>
           <div style={{ fontSize: 12, color: sub(isDark), marginBottom: 6 }}>邀请码（自动填充）</div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ flex: 1, borderRadius: 8, background: isDark ? "#1E1E25" : "#F1F3F5", padding: "10px 14px" }}>
-              <span style={{ fontSize: 18, fontWeight: 700, color: "var(--primary)", letterSpacing: 2 }}>ALEX8888</span>
+              <span style={{ fontSize: 18, fontWeight: 700, color: "#FF7A3D", letterSpacing: 2 }}>ALEX8888</span>
             </div>
             <div style={{ borderRadius: 8, background: isDark ? "#2A2A33" : "#E9ECEF", padding: "10px 14px", cursor: "pointer" }}>
               <span style={{ fontSize: 13, color: sub(isDark) }}>复制</span>
@@ -227,7 +227,7 @@ export function InviteLandingScreen({ isDark }: ScreenProps) {
 
         {/* CTA */}
         <div style={{ padding: "0 20px 40px", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ height: 56, borderRadius: 12, background: "linear-gradient(135deg, var(--primary), var(--brand-700))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 6px 20px rgba(139,92,246,0.4)" }}>
+          <div style={{ height: 56, borderRadius: 12, background: "linear-gradient(135deg, #FF7A3D, #FF4D8D)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 6px 20px rgba(255,122,61,0.4)" }}>
             <Download size={20} color="#FFFFFF" />
             <span style={{ fontSize: 16, fontWeight: 700, color: "#FFFFFF", marginLeft: 10 }}>下载队友APP</span>
           </div>
