@@ -1,0 +1,25 @@
+---
+description: 门禁强制执行规则，确保Agent在门禁不通过时不得提议进入下一阶段
+globs: ""
+alwaysApply: true
+---
+
+# 门禁强制执行规则
+
+## 核心规则
+当Agent提议进入下一阶段时，必须触发 gate-check Skill 验证当前阶段所有强制门禁已通过。
+不得仅凭Agent自判声称"阶段已完成"。
+
+## Gate流程
+1. Agent完成当前阶段所有任务
+2. Agent触发 gate-check Skill
+3. gate-check 自动收集证据 → 生成Gate报告
+4. Gate报告状态为 PASS → Agent可提议进入下一阶段，但需人类确认
+5. Gate报告状态为 FAIL → Agent必须列出失败项，不可提议进入下一阶段
+6. Gate报告状态为 NEEDS_HUMAN → Agent必须列出需人工确认项，等待人类确认后签发
+
+## 禁止行为
+- 禁止在 methodology-lint 未通过时声称"合规"
+- 禁止在 gate-check 未通过时提议进入下一阶段
+- 禁止跳过 gate-check 直接声称"阶段已完成"
+- 禁止对"需人工确认"项标记为"通过"

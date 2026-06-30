@@ -1,0 +1,440 @@
+# 技术架构蓝图 — 队友（duiyou）AI社交APP
+# 阶段④ PLAN | 产出日期：2026-06-29
+# 方法论：AISPC² v1.0 | P8 研发/运行时模型分离 | P10 硬解耦
+
+meta:
+  project: duiyou
+  stage: 4
+  paradigm: AI-Native
+  industry: normal
+  complexity: heavy
+  product_types: [social, companion]
+
+# ============================================================
+# 一、基础设施层
+# ============================================================
+infrastructure:
+  compute:
+    - type: docker
+      purpose: 容器化运行环境
+      version: "24+"
+    - type: kubernetes
+      purpose: 生产环境编排（V1.1+）
+      version: "1.28+"
+      mvp_note: MVP阶段使用Docker Compose单机部署
+
+  databases:
+    - name: postgresql
+      version: "16"
+      purpose: 用户/关系/通知/动态等结构化数据
+      instance: db-primary
+      ha: 主从复制（MVP阶段单节点）
+      backup: 每日自动备份，保留30天
+    - name: redis
+      version: "7.2"
+      purpose: 会话状态/在线状态/热点缓存/限流计数器
+      instance: cache-primary
+      mode: standalone（MVP阶段）
+    - name: milvus
+      version: "2.4"
+      purpose: 人格向量存储+语义检索
+      instance: vector-primary
+      mode: standalone
+      collections:
+        - personality_vectors（128维）
+        - memory_embeddings（768维）
+        - relationship_embeddings（768维）
+    - name: neo4j
+      version: "5"
+      purpose: 社交关系图谱分析
+      instance: graph-primary
+      mode: community
+    - name: minio
+      version: "RELEASE.2024-01"
+      purpose: 图片/语音/文件/分享卡片对象存储
+      instance: storage-primary
+      mode: single-node
+
+  message_queue:
+    - name: kafka
+      version: "3.6"
+      purpose: 领域事件/异步处理/审计日志流
+      topics:
+        - user.events（用户注册/登录/注销）
+        - match.events（匹配请求/喜欢/跳过/匹配成功）
+        - chat.events（消息发送/撤回/已读）
+        - avatar.events（AI替身消息/接管/熔断）
+        - handshake.events（AI握手/画像展示/话题推荐）
+        - personality.events（向量更新/演化/版本变更）
+        - memory.events（记忆创建/分层/过期）
+        - relationship.events（梯度变化/互动提醒/关系建议）
+        - notification.events（推送/应用内通知）
+        - feed.events（动态发布/互动/策展）
+        - growth.events（邀请/分享/转化）
+        - audit.events（审计日志流）
+        - safety.events（熔断/越界/关键词触发）
+
+  monitoring:
+    - name: prometheus
+      version: "2.48"
+      purpose: 指标采集+告警
+    - name: grafana
+      version: "10.3"
+      purpose: 可视化面板
+    - name: opentelemetry-collector
+      version: "0.93"
+      purpose: OTel GenAI Trace/Metrics/Logs采集
+    - name: elasticsearch
+      version: "8.12"
+      purpose: 审计日志+全链路日志存储
+    - name: kibana
+      version: "8.12"
+      purpose: 日志查询面板
+
+  ci_cd:
+    - name: github-actions
+      purpose: CI/CD流水线
+      config: harness/ci.yml
+
+# ============================================================
+# 二、服务层
+# ============================================================
+services:
+  # --- API网关 ---
+  api_gateway:
+    name: apisix
+    version: "3.8"
+    purpose: 统一认证/限流/路由/熔断/模型路由
+    ports:
+      - 80（HTTP）
+      - 443（HTTPS）
+      - 9443（Admin API）
+    config: harness/apisix-routes.yaml
+
+  # --- 业务服务（Go） ---
+  business_services:
+    - name: user-service
+      language: go
+      framework: gin
+      port: 8001
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - 注册/登录（手机号+微信）
+        - JWT Token签发+刷新
+        - 年龄验证+未成年人保护
+        - 隐私设置（AI替身/画像/数据收集开关）
+      depends_on: [postgresql, redis]
+
+    - name: chat-service
+      language: go
+      framework: gin
+      port: 8002
+      protocol: [http, websocket]
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - WebSocket长连接管理
+        - 消息路由+存储
+        - 已读/未读+撤回（2min）
+        - 聊天列表管理
+        - 会话状态管理
+      depends_on: [postgresql, redis, kafka]
+
+    - name: match-service
+      language: go
+      framework: gin
+      port: 8003
+      db: postgresql
+      responsibilities:
+        - 匹配请求管理
+        - 候选池管理
+        - 喜欢/跳过操作
+        - 匹配反馈闭环
+      depends_on: [postgresql, kafka]
+
+    - name: relationship-service
+      language: go
+      framework: gin
+      port: 8004
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - 关系梯度计算（确定性规则引擎）
+        - 互动提醒调度
+        - 关系页面数据聚合
+      depends_on: [postgresql, redis, kafka]
+
+    - name: feed-service
+      language: go
+      framework: gin
+      port: 8005
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - 动态发布（图文+AI配文）
+        - 动态流查询（时间序/AI策展序）
+        - 点赞/评论基础互动
+      depends_on: [postgresql, redis, kafka]
+
+    - name: profile-service
+      language: go
+      framework: gin
+      port: 8006
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - 个人主页数据聚合
+        - 灵魂画像可见性控制
+        - 人设卡数据管理
+      depends_on: [postgresql, redis]
+
+    - name: notification-service
+      language: go
+      framework: gin
+      port: 8007
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - 推送通知（极光/个推集成）
+        - 应用内通知中心
+        - 通知偏好管理+免打扰
+        - 设备Token注册
+      depends_on: [postgresql, redis, kafka]
+
+    - name: growth-service
+      language: go
+      framework: gin
+      port: 8008
+      db: postgresql
+      cache: redis
+      responsibilities:
+        - 邀请链接生成+追踪
+        - 分享卡片追踪
+        - DeepLink处理
+        - 邀请转化归因
+      depends_on: [postgresql, redis, minio]
+
+  # --- AI中台服务（Python） ---
+  ai_services:
+    - name: persona-engine
+      language: python
+      framework: fastapi
+      port: 9001
+      responsibilities:
+        - 引导对话Agent（Prompt管理+对话流程）
+        - 人格向量生成（Embedding+向量存储）
+        - 动态演化引擎（增量更新+版本管理）
+        - 灵魂画像生成
+      depends_on: [milvus, postgresql]
+      llm_provider: runtime-model-router
+
+    - name: memory-engine
+      language: python
+      framework: fastapi
+      port: 9002
+      responsibilities:
+        - 五层记忆管理（工作/短期/长期/情景/语义）
+        - 记忆重要性评分+自动分层
+        - 互动节点识别
+        - 高光回顾生成
+        - 里程碑触发
+      depends_on: [milvus, postgresql, neo4j]
+      llm_provider: runtime-model-router
+
+    - name: match-ai
+      language: python
+      framework: fastapi
+      port: 9003
+      responsibilities:
+        - 语义向量检索（Milvus）
+        - 契合度计算（加权多维度）
+        - 可解释性报告生成（L1+L2+L3）
+        - 匹配模型反馈更新
+      depends_on: [milvus, postgresql]
+      llm_provider: runtime-model-router
+
+    - name: avatar-agent
+      language: python
+      framework: fastapi
+      port: 9004
+      responsibilities:
+        - 风格模仿（人格引擎驱动）
+        - AI味检测（评分+过滤）
+        - 轮次控制（3轮自动接管）
+        - 暴露熔断（关键词检测）
+        - 越界防火墙（承诺边界检测）
+      depends_on: [postgresql, redis]
+      llm_provider: runtime-model-router
+      sandbox: true（独立沙箱运行）
+
+    - name: handshake-agent
+      language: python
+      framework: fastapi
+      port: 9005
+      responsibilities:
+        - AI握手（人格向量交换+契合度分析）
+        - 共同话题生成（兴趣交集+讨论深度）
+        - 画像卡片生成（公正+有趣+去AI味）
+      depends_on: [milvus, postgresql]
+      llm_provider: runtime-model-router
+      sandbox: true
+
+    - name: relationship-agent
+      language: python
+      framework: fastapi
+      port: 9006
+      responsibilities:
+        - 关系梯度计算（LLM辅助）
+        - 个性化互动提醒文案生成
+        - 关系建议生成（话题+时机）
+      depends_on: [milvus, postgresql, neo4j]
+      llm_provider: runtime-model-router
+      sandbox: true
+
+    - name: portrait-agent
+      language: python
+      framework: fastapi
+      port: 9007
+      responsibilities:
+        - AI灵魂画像生成（自然语言摘要）
+        - 数字人设卡渲染
+        - 分享卡片图片生成
+      depends_on: [postgresql, minio]
+      llm_provider: runtime-model-router
+      sandbox: true
+
+    - name: cocreate-agent
+      language: python
+      framework: fastapi
+      port: 9008
+      responsibilities:
+        - 段子/表情包/小故事生成
+        - AI内容共创质量评分
+        - AI生成标识标注
+      depends_on: [postgresql, minio]
+      llm_provider: runtime-model-router
+      sandbox: true
+
+  # --- 安全网关 ---
+  security_gateway:
+    - name: skill-gateway
+      language: python
+      framework: fastapi
+      port: 9100
+      responsibilities:
+        - 输入Schema校验
+        - 注入检测（间接注入+越狱+指令注入）
+        - 权限校验（Agent权限集 = 用户权限集 ∩ 任务最小权限集）
+        - 依赖完整性校验
+      depends_on: [redis]
+    - name: content-safety
+      language: python
+      framework: fastapi
+      port: 9101
+      responsibilities:
+        - 敏感词过滤（确定性规则引擎）
+        - 自残/自杀关键词熔断+安全模板
+        - 承诺边界防火墙（确定性校验）
+        - 第三方内容审核API集成
+      depends_on: [redis]
+
+  # --- 运行时模型路由器 ---
+  model_router:
+    name: runtime-model-router
+    language: python
+    framework: fastapi
+    port: 9200
+    config: harness/runtime-model-router.yaml
+    responsibilities:
+      - 按场景调度最优国产大模型
+      - 多供应商failover
+      - 模型输出分布监控（KL散度）
+      - Token消耗追踪+熔断
+
+# ============================================================
+# 三、客户端层
+# ============================================================
+client:
+  framework: flutter
+  platforms: [ios, android]
+  min_sdk:
+    ios: "15.0"
+    android: "26 (Android 8.0)"
+  on_device_ai:
+    framework: mediapipe
+    responsibilities:
+      - 轻量人格推理（离线）
+      - 实时情感分析（端侧）
+      - 本地缓存（最近对话）
+  im_sdk: 腾讯云IM
+  push_sdk: 极光推送
+  share_sdk: ShareSDK
+
+# ============================================================
+# 四、网络拓扑
+# ============================================================
+network:
+  external:
+    - domain: api.duiyou.app
+      protocol: https（TLS 1.3）
+      entry: apisix
+  internal:
+    - business_services: 10.0.1.0/24
+    - ai_services: 10.0.2.0/24（独立子网，P10硬解耦）
+    - databases: 10.0.3.0/24
+    - message_queue: 10.0.4.0/24
+  a2a_communication:
+    protocol: mTLS + TLS 1.3
+    auth: 双向证书认证
+    encryption: AES-256-GCM
+
+# ============================================================
+# 五、部署拓扑（MVP阶段 Docker Compose）
+# ============================================================
+deployment:
+  mvp:
+    orchestrator: docker-compose
+    file: docker-compose.yml
+    services_count: 22
+    profiles:
+      - core（必需：postgresql, redis, apisix, user-service）
+      - ai（AI中台：persona-engine, memory-engine, match-ai, avatar-agent, handshake-agent, relationship-agent, portrait-agent, cocreate-agent, model-router, skill-gateway, content-safety）
+      - full（全部服务）
+  production_v1_1:
+    orchestrator: kubernetes
+    note: V1.1迁移至K8s，Agent保持独立沙箱不部署在K8s
+
+# ============================================================
+# 六、关键架构决策（ADR）
+# ============================================================
+architecture_decisions:
+  - id: ADR-001
+    title: AI中台与业务服务物理解耦
+    decision: AI中台部署在独立子网（10.0.2.0/24），AI故障不影响基础聊天/匹配
+    rationale: P10硬解耦，AI服务故障时自动降级到确定性模式
+    constraints: AI层不可直接访问业务数据库，通过API调用
+
+  - id: ADR-002
+    title: Agent独立沙箱运行
+    decision: 所有Agent在独立沙箱运行，系统调用白名单，禁止直接访问宿主机文件系统/网络
+    rationale: 硬规则#35，P16 Agentic安全
+    constraints: Agent不作为微服务部署在K8s（硬规则#13）
+
+  - id: ADR-003
+    title: 多模型路由+运行时分离
+    decision: 按场景调度最优国产大模型（DeepSeek/豆包/GLM/Qwen/MiniMax/Kimi），研发期可用任意模型
+    rationale: P8研发/运行时模型分离，A11模型中立
+    constraints: 生产环境必须使用国产大模型
+
+  - id: ADR-004
+    title: Chat-First主入口
+    decision: 聊天列表为APP默认Tab，AI队友入口始终可见
+    rationale: P5 Chat-First双轨并存
+    constraints: 不可将匹配/发现页设为默认入口
+
+  - id: ADR-005
+    title: WebSocket+HTTP双通道
+    decision: 实时聊天使用WebSocket，其他API使用HTTP（Gin）
+    rationale: 消息实时性要求<500ms，其他API可接受HTTP延迟
+    constraints: WebSocket连接需JWT认证，断线自动重连

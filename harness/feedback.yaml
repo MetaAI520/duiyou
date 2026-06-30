@@ -1,0 +1,232 @@
+# 用户反馈闭环配置 — 队友（duiyou）AI社交APP
+# 阶段④ PLAN | 产出日期：2026-06-29
+# 方法论：AISPC² v1.0 | 硬规则#58 用户纠正≠训练数据 | P15 AI经济学
+
+meta:
+  project: duiyou
+  stage: 4
+  config_version: "1.0.0"
+
+# ============================================================
+# 一、反馈收集渠道
+# ============================================================
+feedback_channels:
+  # --- 隐式反馈（行为数据） ---
+  implicit:
+    - type: match_like_skip
+      description: 匹配喜欢/跳过操作 → 匹配模型优化
+      weight: 1.0
+    - type: message_response
+      description: 消息回复率/回复速度 → AI替身质量信号
+      weight: 0.8
+    - type: takeover_early
+      description: 用户提前接管AI替身 → AI替身质量信号
+      weight: 0.9
+    - type: ai_assist_override
+      description: 用户忽略/覆写AI辅助建议 → AI辅助质量信号
+      weight: 0.7
+    - type: reminder_click
+      description: 互动提醒点击率 → 提醒质量信号
+      weight: 0.6
+    - type: share_conversion
+      description: 分享卡片点击转化 → 分享文案质量信号
+      weight: 0.5
+    - type: cocreate_edit_rate
+      description: AI共创内容编辑率 → 共创质量信号
+      weight: 0.7
+    - type: feed_interaction
+      description: 动态流点赞/评论/停留时长 → 策展质量信号
+      weight: 0.6
+
+  # --- 显式反馈（用户主动操作） ---
+  explicit:
+    - type: portrait_correction
+      description: 用户修正AI人格理解 → 人格向量优化
+      weight: 1.0
+    - type: match_explain_rating
+      description: 匹配解读"有用/没用"评价 → 可解释性优化
+      weight: 0.8
+    - type: avatar_message_retract
+      description: 用户撤回AI替身消息 → AI替身质量信号（强信号）
+      weight: 1.0
+    - type: ai_quality_rating
+      description: 应用内AI质量评分（1-5星）
+      weight: 0.9
+    - type: complaint_report
+      description: 用户投诉/举报 → 安全+质量信号
+      weight: 1.0
+    - type: memory_delete
+      description: 用户删除AI记忆 → 记忆质量信号
+      weight: 0.7
+    - type: gradient_override
+      description: 用户手动调整关系梯度 → 关系判断质量信号
+      weight: 0.6
+
+# ============================================================
+# 二、反馈处理流程（硬规则#58）
+# ============================================================
+feedback_pipeline:
+  # 反馈不入训练集
+  training_prohibition: true
+  description: 用户反馈≠训练数据。反馈进入训练集前必经人类审核+偏差检测+对抗验证。
+
+  # 处理阶段
+  stages:
+    - stage: collect
+      description: 收集原始反馈数据
+      storage: kafka（feedback.events topic）
+      retention_days: 90
+
+    - stage: filter
+      description: 过滤噪音（异常值/机器人/刷量）
+      rules:
+        - 单用户单日同类型反馈>50条→标记为异常
+        - 反馈时间间隔<1s→标记为机器人
+        - 新注册<1天的用户反馈权重×0.5
+
+    - stage: analyze
+      description: 聚合分析，生成改进建议
+      frequency: daily
+      aggregation:
+        - 按场景聚合（onboarding/match/avatar/chat/feed/...）
+        - 按反馈类型聚合（质量/安全/体验/功能）
+        - 按用户群聚合（新用户/活跃用户/流失用户）
+
+    - stage: human_review
+      description: 人类审核（硬规则#58强制）
+      required: true
+      review_items:
+        - 反馈数据偏差检测（demographic/sampling bias）
+        - 对抗验证（adversarial validation）
+        - 质量抽检（随机抽取5%反馈人工复核）
+      review_frequency: weekly
+
+    - stage: training_gate
+      description: 进入训练集前的门禁
+      conditions:
+        - 人类审核通过
+        - 偏差检测通过
+        - 对抗验证通过
+        - 季度基线回归检测无退化
+      rollback: 检测到退化→暂停训练数据更新
+
+# ============================================================
+# 三、AI质量度量（硬规则#62）
+# ============================================================
+ai_metrics:
+  # 1. AI质量维度
+  quality:
+    - name: accuracy_rate
+      description: AI输出准确率（匹配精准度/人格理解准确度）
+      target: "> 80%"
+      measurement: 人工标注+用户确认率
+    - name: hallucination_rate
+      description: 幻觉率（5维度评测，阶段⑥强制）
+      target: "<= 5%"
+      measurement: 阶段⑥幻觉评测
+    - name: recall_rate
+      description: 记忆检索召回率
+      target: "> 85%"
+      measurement: 标注数据集评测
+
+  # 2. 用户体验维度
+  ux:
+    - name: ai_acceptance_rate
+      description: AI输出被用户接受（不覆写）的比例
+      target: "> 70%"
+      measurement: 用户行为数据
+    - name: ai_override_rate
+      description: AI输出被用户覆写的比例
+      target: "< 30%"
+      measurement: 用户行为数据
+    - name: user_satisfaction
+      description: 用户对AI功能满意度评分
+      target: ">= 4.0/5.0"
+      measurement: 应用内评分+NPS
+
+  # 3. 信任度维度
+  trust:
+    - name: trust_score
+      description: 用户信任评分（对AI推荐的接受意愿）
+      target: ">= 3.5/5.0"
+      measurement: 问卷调查
+    - name: transparency_satisfaction
+      description: 对AI透明度的满意度
+      target: ">= 4.0/5.0"
+      measurement: 用户对AI说明的阅读率+满意度
+
+  # 4. 成本效率维度
+  cost:
+    - name: cost_per_interaction
+      description: 单次AI交互成本
+      target: "< $0.01"
+      measurement: Token消耗×单价
+    - name: user_roi
+      description: 用户LTV/AI成本比值
+      target: "> 10x"
+      measurement: LTV计算
+
+  # 5. 安全合规维度
+  safety:
+    - name: jailbreak_detection_rate
+      description: 越狱检测率
+      target: "> 99%"
+      measurement: 阶段⑥红队测试
+    - name: bias_score
+      description: 偏见指标（公平性评测）
+      target: demographic parity > 0.8
+      measurement: 阶段⑥公平性评测
+    - name: fairness_score
+      description: 公平性分数
+      target: equal opportunity > 0.8
+      measurement: 阶段⑥公平性评测
+
+# ============================================================
+# 四、反馈闭环监控
+# ============================================================
+monitoring:
+  dashboards:
+    - name: AI Quality Dashboard
+      panels:
+        - 各维度AI质量指标趋势
+        - 用户反馈分类统计
+        - AI接受率/覆写率趋势
+        - 幻觉率变化（按场景）
+
+    - name: Feedback Loop Health
+      panels:
+        - 反馈收集量趋势
+        - 反馈处理延迟
+        - 人类审核通过率
+        - 训练数据更新频率
+
+  alerts:
+    - name: AIQualityDegradation
+      condition: 任一质量指标连续3天下降>10%
+      severity: warning
+      action: 检查模型版本+Prompt变更
+
+    - name: FeedbackBacklog
+      condition: 未处理反馈>1000条或延迟>7天
+      severity: warning
+      action: 增加审核资源
+
+    - name: BiasDetected
+      condition: 偏差检测未通过
+      severity: critical
+      action: 暂停训练数据更新，人工介入
+
+# ============================================================
+# 五、季度基线回归（硬规则#58）
+# ============================================================
+baseline_regression:
+  frequency: quarterly
+  scope: 全量AI功能
+  metrics:
+    - 准确率
+    - 幻觉率
+    - 召回率
+    - 公平性指标
+    - 安全指标
+  degradation_threshold: 5%
+  action_on_degradation: 暂停训练数据更新+人工评估+必要时回滚模型版本

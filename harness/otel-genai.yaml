@@ -1,0 +1,310 @@
+# OTel GenAI可观测性配置 — 队友（duiyou）AI社交APP
+# 阶段④ PLAN | 产出日期：2026-06-29
+# 方法论：AISPC² v1.0 | P15 可观测性与AI经济学 | 硬规则#28
+# 参考：OpenTelemetry GenAI Semantic Conventions v1.0
+
+meta:
+  project: duiyou
+  stage: 4
+  config_version: "1.0.0"
+  standard: OpenTelemetry GenAI Semantic Conventions v1.0
+
+# ============================================================
+# 一、OTel Collector配置
+# ============================================================
+collector:
+  image: otel/opentelemetry-collector-contrib:0.93.0
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+  processors:
+    batch:
+      timeout: 5s
+      send_batch_size: 512
+    memory_limiter:
+      check_interval: 1s
+      limit_mib: 512
+      spike_limit_mib: 128
+  exporters:
+    prometheus:
+      endpoint: "0.0.0.0:8889"
+    elasticsearch:
+      endpoints: ["http://elasticsearch:9200"]
+      logs_index: "duiyou-ai-logs"
+      traces_index: "duiyou-ai-traces"
+  service:
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [elasticsearch]
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [prometheus]
+      logs:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [elasticsearch]
+
+# ============================================================
+# 二、GenAI Span属性（必采集）
+# ============================================================
+genai_attributes:
+  # 请求级属性
+  request:
+    - gen_ai.system               # 模型供应商（deepseek/doubao/glm/...）
+    - gen_ai.request.model        # 模型名称
+    - gen_ai.request.model.version # 模型版本
+    - gen_ai.request.max_tokens   # 最大Token数
+    - gen_ai.request.temperature  # 温度参数
+    - gen_ai.request.top_p        # Top-P参数
+    - gen_ai.prompt.version       # Prompt版本号
+    - gen_ai.prompt.id            # Prompt唯一ID
+
+  # 响应级属性
+  response:
+    - gen_ai.response.id          # 响应ID
+    - gen_ai.response.model       # 实际使用的模型
+    - gen_ai.response.finish_reasons # 结束原因
+    - gen_ai.usage.input_tokens   # 输入Token数
+    - gen_ai.usage.output_tokens  # 输出Token数
+    - gen_ai.usage.total_tokens   # 总Token数
+    - gen_ai.usage.cost           # 成本（$）
+
+  # 业务级属性
+  business:
+    - gen_ai.scene                # 业务场景（onboarding/avatar/match/...）
+    - gen_ai.user.id              # 用户ID（脱敏）
+    - gen_ai.session.id           # 会话ID
+    - gen_ai.request.idempotency_key # 幂等键
+    - gen_ai.agent.id             # Agent ID
+    - gen_ai.agent.type           # Agent类型
+
+  # 安全级属性
+  safety:
+    - gen_ai.safety.filtered      # 是否被安全过滤
+    - gen_ai.safety.filter_reason # 过滤原因
+    - gen_ai.safety.ai_flavor_score # AI味检测评分
+    - gen_ai.safety.meltdown_triggered # 是否触发熔断
+    - gen_ai.safety.boundary_blocked # 是否被越界防火墙拦截
+
+# ============================================================
+# 三、核心指标（Prometheus）
+# ============================================================
+metrics:
+  # --- Token消耗指标 ---
+  - name: genai_token_usage_total
+    type: counter
+    description: 总Token消耗
+    labels: [model, scene, agent_id]
+    prometheus_query: sum(rate(genai_token_usage_total[5m])) by (model, scene)
+
+  - name: genai_token_usage_per_session
+    type: gauge
+    description: 单会话Token消耗
+    labels: [session_id, user_id]
+    prometheus_query: genai_token_usage_per_session
+    alerts:
+      - name: SessionTokenWarning
+        expr: genai_token_usage_per_session > 400000
+        severity: warning
+        message: "会话Token消耗接近$4预警线"
+      - name: SessionTokenMeltdown
+        expr: genai_token_usage_per_session > 500000
+        severity: critical
+        message: "会话Token已触发$5熔断"
+
+  - name: genai_token_usage_daily_per_tenant
+    type: gauge
+    description: 单租户日Token消耗
+    labels: [user_id]
+    alerts:
+      - name: DailyTokenWarning
+        expr: genai_token_usage_daily_per_tenant > 2000000
+        severity: warning
+      - name: DailyTokenCap
+        expr: genai_token_usage_daily_per_tenant > 2500000
+        severity: critical
+
+  # --- 延迟指标 ---
+  - name: genai_request_duration_seconds
+    type: histogram
+    description: LLM请求延迟
+    labels: [model, scene, status]
+    buckets: [0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 15.0, 30.0]
+    prometheus_query: histogram_quantile(0.95, sum(rate(genai_request_duration_seconds_bucket[5m])) by (le, model, scene))
+
+  - name: genai_request_duration_p95
+    type: gauge
+    description: P95延迟
+    alerts:
+      - name: HighLatencyP95
+        expr: genai_request_duration_p95 > 3.0
+        severity: warning
+        message: "LLM P95延迟超过3s"
+
+  # --- 错误率指标 ---
+  - name: genai_request_errors_total
+    type: counter
+    description: LLM请求错误总数
+    labels: [model, scene, error_type]
+    alerts:
+      - name: HighErrorRate
+        expr: rate(genai_request_errors_total[5m]) > 0.05
+        severity: critical
+        message: "LLM错误率超过5%"
+
+  # --- 供应商指标 ---
+  - name: genai_provider_health
+    type: gauge
+    description: 供应商健康状态（0=down, 1=up）
+    labels: [provider]
+    alerts:
+      - name: ProviderDown
+        expr: genai_provider_health == 0
+        for: 2m
+        severity: critical
+        message: "模型供应商 {provider} 不可用"
+
+  - name: genai_failover_total
+    type: counter
+    description: Failover次数
+    labels: [from_provider, to_provider, scene]
+
+  # --- 成本指标 ---
+  - name: genai_cost_total
+    type: counter
+    description: 总成本（$）
+    labels: [model, scene]
+    prometheus_query: sum(rate(genai_cost_total[1h])) by (model)
+
+  - name: genai_cost_per_session
+    type: gauge
+    description: 单会话成本（$）
+    labels: [session_id, user_id]
+
+  - name: genai_cost_per_user_daily
+    type: gauge
+    description: 单用户日成本（$）
+    labels: [user_id]
+
+  # --- 质量指标 ---
+  - name: genai_ai_flavor_score
+    type: histogram
+    description: AI味检测评分分布
+    labels: [scene]
+    buckets: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+
+  - name: genai_meltdown_triggered_total
+    type: counter
+    description: 熔断触发次数
+    labels: [type, scene]
+
+  - name: genai_boundary_blocked_total
+    type: counter
+    description: 越界防火墙拦截次数
+    labels: [violation_type]
+
+# ============================================================
+# 四、模型静默更新检测（P15）
+# ============================================================
+model_drift_detection:
+  enabled: true
+  interval_hours: 4
+  method: kl_divergence
+  baseline_window_days: 7
+  metrics:
+    - output_length_distribution
+    - token_usage_distribution
+    - response_sentiment_distribution
+    - refusal_rate
+  thresholds:
+    kl_divergence_warning: 0.1
+    kl_divergence_critical: 0.3
+  alert:
+    - name: ModelDriftWarning
+      severity: warning
+      action: 自动告警+人工评估
+    - name: ModelDriftCritical
+      severity: critical
+      action: 自动告警+建议回滚模型版本
+
+# ============================================================
+# 五、AI单位经济模型（P15）
+# ============================================================
+ai_economics:
+  metrics:
+    - name: cost_per_match
+      description: 单次匹配AI成本
+      target: <$0.01
+    - name: cost_per_avatar_message
+      description: 单条AI替身消息成本
+      target: <$0.005
+    - name: cost_per_onboarding
+      description: 单用户引导对话成本
+      target: <$0.05
+    - name: cost_per_daily_active_user
+      description: DAU日AI成本
+      target: <$0.02
+    - name: cost_per_content_cocreate
+      description: 单次AI共创成本
+      target: <$0.01
+    - name: cost_per_highlight_review
+      description: 单次高光回顾成本
+      target: <$0.005
+  monthly_budget:
+    mvp_stage: $500
+    growth_stage: $2000
+    scale_stage: $10000
+  alert:
+    - name: MonthlyBudgetWarning
+      expr: 月度AI成本 > 预算的80%
+      severity: warning
+    - name: MonthlyBudgetExceeded
+      expr: 月度AI成本 > 预算的100%
+      severity: critical
+
+# ============================================================
+# 六、Grafana Dashboard
+# ============================================================
+dashboards:
+  - name: AI Overview
+    uid: ai-overview
+    panels:
+      - 总Token消耗（按模型/场景）
+      - P95延迟趋势
+      - 错误率趋势
+      - 供应商健康状态
+      - 成本趋势（$/hour）
+      - 单会话Token Top 10
+
+  - name: AI Safety
+    uid: ai-safety
+    panels:
+      - AI味检测评分分布
+      - 熔断触发趋势
+      - 越界防火墙拦截趋势
+      - 内容审核过滤率
+      - 自残/自杀关键词触发次数
+
+  - name: AI Economics
+    uid: ai-economics
+    panels:
+      - 月度成本趋势 vs 预算
+      - 单用户日成本分布
+      - 场景成本TOP 10
+      - 模型成本占比
+      - 供应商成本对比
+
+  - name: Model Drift
+    uid: model-drift
+    panels:
+      - KL散度趋势（按模型）
+      - 输出长度分布变化
+      - Token使用分布变化
+      - 拒绝率趋势

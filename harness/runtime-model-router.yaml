@@ -1,0 +1,238 @@
+# 运行时模型路由器配置 — 队友（duiyou）AI社交APP
+# 阶段④ PLAN | 产出日期：2026-06-29
+# 方法论：AISPC² v1.0 | P8 研发/运行时模型分离 | A11 模型中立
+# 硬规则#43 关键决策多模型投票
+
+meta:
+  project: duiyou
+  stage: 4
+  config_version: "1.0.0"
+
+# ============================================================
+# 一、路由策略
+# ============================================================
+routing:
+  strategy: scene_based（场景驱动路由）
+  failover: priority_chain（优先级链式切换）
+  load_balance: weighted_random（加权随机）
+
+  # 研发模型（开发阶段，可自由切换）
+  dev_models:
+    - deepseek
+    - doubao
+    - glm
+    - qwen
+    - minimax
+    - kimi
+
+  # 运行时模型（生产环境，固定路由表）
+  runtime_models:
+    deepseek:
+      model_id: deepseek-v4-pro
+      priority: 1
+      default_temperature: 0.7
+      max_context: 128000
+      strengths:
+        - 推理能力（复杂人格分析）
+        - 创意生成（画像/回顾/共创）
+        - 长文本理解
+      best_for_scenes:
+        - onboarding_dialogue
+        - avatar_style_mimic
+        - handshake_portrait
+        - highlight_review
+        - cocreate_content
+        - relationship_advice
+
+    doubao:
+      model_id: doubao-seed-2.1-pro
+      priority: 2
+      default_temperature: 0.5
+      max_context: 32000
+      strengths:
+        - Embedding质量
+        - 安全审核
+        - 中文理解
+      best_for_scenes:
+        - personality_vector（Embedding）
+        - memory_search（Embedding）
+        - content_moderation
+        - ai_flavor_detect
+
+    glm:
+      model_id: glm-5v-turbo
+      priority: 3
+      default_temperature: 0.6
+      max_context: 128000
+      strengths:
+        - 多模态（图片理解）
+        - 长上下文
+      best_for_scenes:
+        - 图片内容审核
+        - 图文动态理解
+
+    qwen:
+      model_id: qwen-max
+      priority: 4
+      default_temperature: 0.7
+      max_context: 32000
+      strengths:
+        - Embedding质量
+        - 中文对话
+      best_for_scenes:
+        - personality_vector（备用）
+        - memory_search（备用）
+
+    kimi:
+      model_id: moonshot-v1
+      priority: 5
+      default_temperature: 0.7
+      max_context: 128000
+      strengths:
+        - 超长上下文（128K）
+        - 文件理解
+      best_for_scenes:
+        - long_conversation_summary
+        - 大段对话历史分析
+
+    minimax:
+      model_id: minimax-m3
+      priority: 6
+      default_temperature: 0.7
+      max_context: 32000
+      strengths:
+        - 创意写作
+      best_for_scenes:
+        - cocreate_content（备用）
+
+# ============================================================
+# 二、多模型投票机制（硬规则#43）
+# ============================================================
+multi_model_voting:
+  enabled: true
+  applicable_decisions:
+    - match_explain_l3（匹配L3反事实解释）
+    - personality_evolution_mutation（人格向量突变检测）
+    - content_safety_ambiguous（边界安全内容判断）
+    - relationship_advice（关系建议生成）
+    - highlight_review（高光回顾）
+  config:
+    min_models: 2              # 至少2个异构模型
+    max_models: 3
+    voting_strategy: majority  # 多数投票
+    disagreement_threshold: 0.3 # 分歧阈值
+    primary_provider: deepseek
+    secondary_providers: [doubao, glm]
+    timeout_ms: 20000
+    on_disagreement:
+      action: flag_for_human_review
+      fallback: use_primary_result
+
+# ============================================================
+# 三、请求级配置
+# ============================================================
+request_defaults:
+  timeout_ms: 15000
+  max_retries: 2
+  retry_backoff: exponential
+  retry_on_status: [429, 500, 502, 503, 504]
+  idempotency_key_required: true  # 硬规则#45
+
+# ============================================================
+# 四、场景精细化参数
+# ============================================================
+scene_params:
+  # 引导对话：高创意+长上下文
+  onboarding_dialogue:
+    model: deepseek
+    temperature: 0.8
+    top_p: 0.95
+    max_tokens: 2048
+    presence_penalty: 0.6
+    frequency_penalty: 0.3
+
+  # 人格向量：确定性高
+  personality_vector:
+    model: doubao
+    model_type: embedding
+    embedding_dim: 768
+
+  # 风格模仿：高创意+短输出
+  avatar_style_mimic:
+    model: deepseek
+    temperature: 0.9
+    top_p: 0.98
+    max_tokens: 512
+    presence_penalty: 0.8
+    frequency_penalty: 0.5
+
+  # AI味检测：确定性高
+  ai_flavor_detect:
+    model: doubao
+    temperature: 0.1
+    top_p: 0.5
+    max_tokens: 256
+
+  # 可解释性报告：中等创意+结构化
+  match_explain:
+    model: deepseek
+    temperature: 0.5
+    top_p: 0.85
+    max_tokens: 1536
+
+  # 画像卡片：中等创意+自然语言
+  handshake_portrait:
+    model: deepseek
+    temperature: 0.7
+    top_p: 0.9
+    max_tokens: 1024
+
+  # 内容审核：高确定性
+  content_moderation:
+    model: doubao
+    temperature: 0.0
+    top_p: 0.3
+    max_tokens: 256
+
+  # 高光回顾：高创意+长输出
+  highlight_review:
+    model: deepseek
+    temperature: 0.7
+    top_p: 0.9
+    max_tokens: 2048
+    multi_model_voting: true
+
+  # AI共创：高创意+长输出
+  cocreate_content:
+    model: deepseek
+    temperature: 0.9
+    top_p: 0.98
+    max_tokens: 2048
+
+  # 关系建议：中等创意+多模型投票
+  relationship_advice:
+    model: deepseek
+    temperature: 0.7
+    top_p: 0.85
+    max_tokens: 1024
+    multi_model_voting: true
+
+  # 动态策展：中等创意
+  feed_curation:
+    model: deepseek
+    temperature: 0.5
+    top_p: 0.85
+    max_tokens: 1024
+
+# ============================================================
+# 五、监控与日志
+# ============================================================
+monitoring:
+  log_level: INFO
+  log_all_requests: true
+  log_sensitive_fields_masked:
+    - user_id
+    - session_id
+    - input_content（仅保留前100字符）
+  trace_id_propagation: true
+  metrics_push_interval_seconds: 15

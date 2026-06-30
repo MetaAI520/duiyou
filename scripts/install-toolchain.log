@@ -1,0 +1,352 @@
+﻿[2026-06-29 10:02:47][INFO] === duiyou toolchain install start ===
+[2026-06-29 10:02:47][INFO] Created install root: D:\dev
+[2026-06-29 10:02:47][INFO] --- Install Go (D drive) ---
+[2026-06-29 10:02:47][INFO] Downloading Go 1.23.3 (zip, ~70MB)...
+[2026-06-29 10:03:34][ERROR] Go install failed: 基础连接已经关闭: 发送时发生错误。
+[2026-06-29 10:03:34][ERROR] Manual download: https://go.dev/dl/go1.23.3.windows-amd64.zip
+[2026-06-29 10:03:34][INFO] --- Install Flutter (D drive) ---
+[2026-06-29 10:03:34][INFO] git clone Flutter (stable) to D:\dev\flutter ...
+[2026-06-29 10:03:37][INFO] Flutter clone done
+[2026-06-29 10:03:38][INFO] PATH added: D:\dev\flutter\bin
+[2026-06-29 10:03:38][INFO] Flutter installed: D:\dev\flutter
+[2026-06-29 10:03:38][INFO] --- Install Docker Desktop (D drive) ---
+[2026-06-29 10:03:38][INFO] Download Docker Desktop (~500MB)...
+[2026-06-29 10:03:40][ERROR] Docker install failed: 基础连接已经关闭: 发送时发生错误。
+[2026-06-29 10:03:40][ERROR] Manual download: https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe
+[2026-06-29 10:03:40][INFO] --- Config WSL2 (Ubuntu to D drive) ---
+[2026-06-29 10:03:40][INFO] Download Ubuntu rootfs and import to D:\dev\WSL\Ubuntu ...
+[2026-06-29 10:03:40][INFO] Download Ubuntu 24.04 rootfs (~500MB)...
+[2026-06-29 10:03:43][INFO] Import Ubuntu to D:\dev\WSL\Ubuntu ...
+[2026-06-29 10:03:43][INFO] WSL2 Ubuntu imported
+[2026-06-29 10:03:43][INFO]   Data dir: D:\dev\WSL\Ubuntu
+[2026-06-29 10:03:43][INFO]   First launch: wsl -d Ubuntu
+[2026-06-29 10:03:43][INFO] --- Configure Flutter China mirror ---
+[2026-06-29 10:03:46][INFO] Set FLUTTER_STORAGE_BASE_URL and PUB_HOSTED_URL
+[2026-06-29 10:03:46][INFO] --- Verify install ---
+[2026-06-29 10:03:46][INFO] Go version:
+[2026-06-29 10:07:19][INFO] === duiyou toolchain install start ===
+[2026-06-29 10:07:19][INFO] --- Install Go (D drive) ---
+[2026-06-29 10:07:19][INFO] Downloading Go 1.23.3 (zip, ~70MB) from China mirror...
+[2026-06-29 10:07:40][WARN] Mirror1 failed: 无法连接到远程服务器
+[2026-06-29 10:08:02][WARN] Mirror2 failed: 无法连接到远程服务器
+[2026-06-29 10:10:39][ERROR] All Go mirrors failed
+[2026-06-29 10:10:39][ERROR] Manual download from: https://studygolang.com/dl
+[2026-06-29 10:10:39][INFO] --- Install Flutter (D drive) ---
+[2026-06-29 10:10:39][INFO] git clone Flutter (stable) from gitee mirror to D:\dev\flutter ...
+[2026-06-29 10:10:41][INFO] Flutter clone done
+[2026-06-29 10:10:41][ERROR] Flutter install failed - bin/flutter.bat not found
+[2026-06-29 10:10:41][INFO] --- Install Docker Desktop (D drive) ---
+[2026-06-29 10:10:41][INFO] Download Docker Desktop (~500MB) from Aliyun mirror...
+[2026-06-29 10:10:42][WARN] Aliyun mirror failed: 
+
+
+    About us
+    
+    
+
+
+
+    
+        Ali-OSM
+         Alibaba Open Source Mirror Site
+    
+
+
+    
+        Home
+        About
+        Join Us
+    
+
+
+    
+   About Us
+    
+        阿里云镜像由阿里巴巴技术保障部基础系统组提供支持。
+    
+    
+        覆盖了Debian、Ubuntu、 Fedora、Arch Linux、 CentOS、openSUSE、Scientific Linux、Gentoo 等多个发行版的软件源镜像。
+    
+    
+        搭建此开源镜像的目的在于宣传自由软件的价值，提高自由软件社区文化氛围, 推广自由软件在国内应用。
+    
+    
+    
+    镜像设置
+    
+        如果您不了解如何配置 Linux 发行版 / 软件的安装源，   您可以通过首页的文件列表中相应源的 Help 链接寻求帮助
+    
+
+    友情提示
+    
+        同步频率为每天一次，每天凌晨2：00-4：00为镜像的同步时间
+    
+    
+        若使用阿里云服务器，将源的域名从mirrors.aliyun.com改为mirrors.cloud.aliyuncs.com,不占用公网流量。
+    
+   
+	如果需要下载ISO镜像，请直接使用Chrome、Firefox浏览器下载，勿使用P2P下载工具。
+   
+    常用链接
+    
+        About us
+ 	购买云服务器
+    
+	
+	
+
+
+    
+        联系我们
+		ali-yum@alibaba-inc.com
+    
+
+
+
+
+
+    
+    
+
+
+
+[2026-06-29 10:10:42][INFO] Try official source...
+[2026-06-29 10:19:32][INFO] === duiyou toolchain install start ===
+[2026-06-29 10:19:32][INFO] --- Install Go (D drive) ---
+[2026-06-29 10:19:32][INFO] Downloading Go 1.23.3 (zip, ~70MB) via proxy...
+[2026-06-29 10:19:35][WARN] go.dev failed: 基础连接已经关闭: 连接被意外关闭。
+[2026-06-29 10:19:38][WARN] golang.google.cn failed: 基础连接已经关闭: 连接被意外关闭。
+[2026-06-29 10:19:38][ERROR] All Go mirrors failed
+[2026-06-29 10:19:38][ERROR] Manual download from: https://studygolang.com/dl
+[2026-06-29 10:19:38][INFO] --- Install Flutter (D drive) ---
+[2026-06-29 10:19:38][INFO] git clone Flutter (stable) from github to D:\dev\flutter ...
+[2026-06-29 10:19:38][INFO] Cloning into 'D:\dev\flutter'...
+[2026-06-29 10:19:39][INFO] fatal: unable to access 'https://github.com/flutter/flutter.git/': Proxy CONNECT aborted
+[2026-06-29 10:19:39][WARN] Try gitee mirror ...
+[2026-06-29 10:19:39][INFO] Cloning into 'D:\dev\flutter'...
+[2026-06-29 10:19:57][INFO] Updating files:  16% (2598/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  17% (2663/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  18% (2819/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  19% (2976/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  20% (3132/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  21% (3289/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  22% (3446/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  23% (3602/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  24% (3759/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  25% (3915/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  26% (4072/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  27% (4229/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  28% (4385/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  29% (4542/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  30% (4698/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  31% (4855/15660)
+[2026-06-29 10:19:57][INFO] Updating files:  32% (5012/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  33% (5168/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  34% (5325/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  34% (5348/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  35% (5481/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  36% (5638/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  37% (5795/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  38% (5951/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  39% (6108/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  40% (6264/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  41% (6421/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  42% (6578/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  43% (6734/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  44% (6891/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  45% (7047/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  46% (7204/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  47% (7361/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  48% (7517/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  49% (7674/15660)
+[2026-06-29 10:19:58][INFO] Updating files:  50% (7830/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  51% (7987/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  52% (8144/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  52% (8168/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  53% (8300/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  54% (8457/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  55% (8613/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  56% (8770/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  57% (8927/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  58% (9083/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  59% (9240/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  60% (9396/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  61% (9553/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  62% (9710/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  63% (9866/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  64% (10023/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  65% (10179/15660)
+[2026-06-29 10:19:59][INFO] Updating files:  66% (10336/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  67% (10493/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  68% (10649/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  68% (10698/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  69% (10806/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  70% (10962/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  71% (11119/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  72% (11276/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  73% (11432/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  74% (11589/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  75% (11745/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  76% (11902/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  77% (12059/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  78% (12215/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  79% (12372/15660)
+[2026-06-29 10:20:00][INFO] Updating files:  80% (12528/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  81% (12685/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  82% (12842/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  82% (12860/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  83% (12998/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  84% (13155/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  85% (13311/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  86% (13468/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  87% (13625/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  88% (13781/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  89% (13938/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  90% (14094/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  91% (14251/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  92% (14408/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  93% (14564/15660)
+[2026-06-29 10:20:01][INFO] Updating files:  94% (14721/15660)
+[2026-06-29 10:20:02][INFO] Updating files:  95% (14877/15660)
+[2026-06-29 10:20:02][INFO] Updating files:  96% (15034/15660)
+[2026-06-29 10:20:02][INFO] Updating files:  96% (15188/15660)
+[2026-06-29 10:20:02][INFO] Updating files:  97% (15191/15660)
+[2026-06-29 10:20:02][INFO] Updating files:  98% (15347/15660)
+[2026-06-29 10:20:02][INFO] Updating files:  99% (15504/15660)
+[2026-06-29 10:20:02][INFO] Updating files: 100% (15660/15660)
+[2026-06-29 10:20:02][INFO] Updating files: 100% (15660/15660), done.
+[2026-06-29 10:20:02][INFO] PATH already exists: D:\dev\flutter\bin
+[2026-06-29 10:20:02][INFO] Flutter installed: D:\dev\flutter
+[2026-06-29 10:20:02][INFO] --- Install Docker Desktop (D drive) ---
+[2026-06-29 10:20:02][INFO] Download Docker Desktop (~500MB) via proxy...
+[2026-06-29 10:20:04][WARN] Docker official failed: 基础连接已经关闭: 连接被意外关闭。
+[2026-06-29 10:20:04][ERROR] All Docker sources failed
+[2026-06-29 10:20:04][ERROR] Manual: https://docs.docker.com/desktop/install/windows-install/
+[2026-06-29 10:20:04][INFO] --- Config WSL2 (Ubuntu to D drive) ---
+[2026-06-29 10:20:05][INFO] WSL status:       HrCg@b	g  ( c )   M i c r o s o f t   C o r p o r a t i o n 0軴Yu@b	gCg)R0            (u誰w s l . e x e   [ 耂pe]             耂pe                    - - i n s t a l l   < 	恲?                       塠艌?u嶯  L i n u x   剉  W i n d o w s   P[鹼邁烺齹0俌済*gc歔鸑UO	恲?                      R\塠艌╟P儫R齹錘蔛貫R裇0                            鍌亯錱w貫R裇錘蔛vQ諲	gHeR裇剉Rh?                      鲖O(u w s l   - - l i s t   - - o n l i n e  0                            	恲?                               - - d i s t r i b u t i o n ,   - d   [ 耂pe]                                       惽?T饄c歔亯N}弻T塠艌剉R裇0                                            耂pe:                                               	gHe剉R裇 T饄(  N:SR'Y\橯) 0                                                                                    :y婳:                                               w s l   - - i n s t a l l   - d   U b u n t u                                               w s l   - - i n s t a l l   - - d i s t r i b u t i o n   D e b i a n                     - - l i s t ,   - l   [ 	恲榏                       R鶴R裇0                            	恲?                               - - o n l i n e ,   - o                                       O(u w s l   - - i n s t a l l  R鶴颯汷塠艌剉R裇Rh?0                    - - h e l p                       >f:yO(u臽礠酧o`0      
+[2026-06-29 10:20:05][INFO] Install Ubuntu via wsl --install (default C drive first)...
+[2026-06-29 10:20:05][INFO] Ubuntu installed (C drive)
+[2026-06-29 10:20:05][INFO] Migrate Ubuntu to D drive...
+[2026-06-29 10:20:08][INFO] Ubuntu exported to D:\dev\WSL\ubuntu-backup.tar
+[2026-06-29 10:20:08][INFO] Ubuntu unregistered from C drive
+[2026-06-29 10:20:08][INFO] Ubuntu imported to D drive: D:\dev\WSL\Ubuntu
+[2026-06-29 10:20:08][INFO] WSL2 Ubuntu migrated to D drive successfully
+[2026-06-29 10:20:08][INFO] --- Configure Flutter China mirror ---
+[2026-06-29 10:20:11][INFO] Set FLUTTER_STORAGE_BASE_URL and PUB_HOSTED_URL
+[2026-06-29 10:20:11][INFO] --- Verify install ---
+[2026-06-29 10:20:11][INFO] Go version:
+[2026-06-29 10:20:11][WARN] Go not available: 无法将“go”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，然后再试一次。
+[2026-06-29 10:20:11][INFO] Flutter version:
+[2026-06-29 10:20:12][INFO] Checking Dart SDK version... 
+[2026-06-29 10:20:12][INFO] Downloading Dart SDK from Flutter engine ... 
+[2026-06-29 10:24:14][INFO] Downloading the Dart SDK using the BITS service failed, retrying with WebRequest...
+[2026-06-29 10:25:27][INFO] Docker version:
+[2026-06-29 10:25:27][WARN] Docker not available: 无法将“docker”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，然后再试一次。
+[2026-06-29 10:25:28][INFO] WSL list:
+[2026-06-29 10:25:28][INFO] 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  HrCg@b	g  ( c )   M i c r o s o f t   C o r p o r a t i o n 0軴Yu@b	gCg)R0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  (u誰w s l . e x e   [ 耂pe] 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  耂pe
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]          - - i n s t a l l   < 	恲? 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  塠艌?u嶯  L i n u x   剉  W i n d o w s   P[鹼邁烺齹0俌済*gc歔鸑UO	恲?
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  R\塠艌╟P儫R齹錘蔛貫R裇0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  鍌亯錱w貫R裇錘蔛vQ諲	gHeR裇剉Rh?
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  鲖O(u w s l   - - l i s t   - - o n l i n e  0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  	恲? 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                          - - d i s t r i b u t i o n ,   - d   [ 耂pe] 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                  惽?T饄c歔亯N}弻T塠艌剉R裇0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                  耂pe: 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                          	gHe剉R裇
+[2026-06-29 10:25:28][INFO] T饄( 
+[2026-06-29 10:25:28][INFO] N:SR'Y\橯) 0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                          
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                  :y婳: 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                          w s l   - - i n s t a l l   - d   U b u n t u 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                          w s l   - - i n s t a l l   - - d i s t r i b u t i o n   D e b i a n 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]          - - l i s t ,   - l   [ 	恲榏 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  R鶴R裇0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  	恲? 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                          - - o n l i n e ,   - o 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                                  O(u w s l   - - i n s t a l l  R鶴颯汷塠艌剉R裇Rh?0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]          - - h e l p 
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]                  >f:yO(u臽礠酧o`0
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO]  
+[2026-06-29 10:25:28][INFO] === toolchain install done ===
+[2026-06-29 10:25:28][INFO] Log file: E:\ai-agent\projects\duiyou\scripts\install-toolchain.log

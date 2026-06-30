@@ -1,0 +1,437 @@
+# LLM Gateway配置 — 队友（duiyou）AI社交APP
+# 阶段④ PLAN | 产出日期：2026-06-29
+# 方法论：AISPC² v1.0 | P15 可观测性 | P8 运行时模型分离
+# 硬规则#51 多级限流 | #54 多供应商failover<30s | #29 单会话token硬熔断$5
+
+meta:
+  project: duiyou
+  stage: 4
+  config_version: "1.0.0"
+
+# ============================================================
+# 一、供应商池（国产大模型，按优先级排序）
+# ============================================================
+providers:
+  - name: deepseek
+    type: deepseek-v4-pro
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    priority: 1
+    capabilities:
+      - chat_completion
+      - embedding
+      - reasoning
+    rate_limit:
+      rpm: 500
+      tpm: 200000
+    cost_per_1k_tokens:
+      input: 0.001
+      output: 0.002
+
+  - name: doubao
+    type: doubao-seed-2.1-pro
+    base_url: https://ark.cn-beijing.volces.com/api/v3
+    api_key_env: DOUBAO_API_KEY
+    priority: 2
+    capabilities:
+      - chat_completion
+      - embedding
+    rate_limit:
+      rpm: 300
+      tpm: 150000
+    cost_per_1k_tokens:
+      input: 0.0008
+      output: 0.002
+
+  - name: glm
+    type: glm-5v-turbo
+    base_url: https://open.bigmodel.cn/api/paas/v4
+    api_key_env: GLM_API_KEY
+    priority: 3
+    capabilities:
+      - chat_completion
+      - vision
+    rate_limit:
+      rpm: 200
+      tpm: 100000
+    cost_per_1k_tokens:
+      input: 0.001
+      output: 0.001
+
+  - name: qwen
+    type: qwen-max
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key_env: QWEN_API_KEY
+    priority: 4
+    capabilities:
+      - chat_completion
+      - embedding
+    rate_limit:
+      rpm: 200
+      tpm: 100000
+    cost_per_1k_tokens:
+      input: 0.002
+      output: 0.006
+
+  - name: minimax
+    type: minimax-m3
+    base_url: https://api.minimax.chat/v1
+    api_key_env: MINIMAX_API_KEY
+    priority: 5
+    capabilities:
+      - chat_completion
+    rate_limit:
+      rpm: 150
+      tpm: 80000
+    cost_per_1k_tokens:
+      input: 0.001
+      output: 0.002
+
+  - name: kimi
+    type: moonshot-v1
+    base_url: https://api.moonshot.cn/v1
+    api_key_env: KIMI_API_KEY
+    priority: 6
+    capabilities:
+      - chat_completion
+      - long_context（128K）
+    rate_limit:
+      rpm: 150
+      tpm: 100000
+    cost_per_1k_tokens:
+      input: 0.001
+      output: 0.002
+
+# ============================================================
+# 二、场景路由表（按场景→最优模型）
+# ============================================================
+scene_routing:
+  # --- AI人格系统 ---
+  - scene: onboarding_dialogue
+    description: 引导对话（REQ-0101）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.8
+    max_tokens: 2048
+    timeout_ms: 15000
+    retry: 2
+
+  - scene: personality_vector
+    description: 人格向量生成（REQ-0102）
+    primary: doubao
+    fallback_chain: [deepseek, qwen]
+    model_type: embedding
+    temperature: null
+    timeout_ms: 10000
+
+  - scene: personality_evolution
+    description: 动态人格演化（REQ-0103）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.3
+    max_tokens: 1024
+    timeout_ms: 10000
+
+  - scene: soul_portrait
+    description: 灵魂画像生成（REQ-1001）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.7
+    max_tokens: 2048
+    timeout_ms: 15000
+
+  # --- 智能匹配系统 ---
+  - scene: match_explain
+    description: 匹配可解释性报告（REQ-0203）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.5
+    max_tokens: 1536
+    timeout_ms: 10000
+
+  # --- AI替身破冰 ---
+  - scene: avatar_style_mimic
+    description: 风格模仿（REQ-0301）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.9
+    max_tokens: 512
+    timeout_ms: 8000
+    retry: 2
+    safety_checks:
+      - ai_flavor_detection（AI味检测）
+      - boundary_firewall（承诺边界防火墙）
+
+  - scene: ai_flavor_detect
+    description: AI味检测评分（REQ-0301）
+    primary: doubao
+    fallback_chain: [deepseek]
+    temperature: 0.1
+    max_tokens: 256
+    timeout_ms: 5000
+
+  # --- AI握手 ---
+  - scene: handshake_topics
+    description: 共同话题推荐（REQ-0403）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.7
+    max_tokens: 1024
+    timeout_ms: 10000
+
+  - scene: handshake_portrait
+    description: 对方画像卡片（REQ-0402）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.7
+    max_tokens: 1024
+    timeout_ms: 10000
+
+  # --- 聊天辅助 ---
+  - scene: chat_assist
+    description: AI辅助聊天（REQ-0602）
+    primary: deepseek
+    fallback_chain: [doubao, kimi]
+    temperature: 0.8
+    max_tokens: 512
+    timeout_ms: 8000
+
+  # --- 记忆系统 ---
+  - scene: memory_summary
+    description: 互动节点摘要生成（REQ-1101）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.5
+    max_tokens: 1024
+    timeout_ms: 10000
+
+  - scene: highlight_review
+    description: 高光回顾生成（REQ-1102）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.7
+    max_tokens: 2048
+    timeout_ms: 15000
+
+  - scene: memory_search
+    description: 自然语言记忆检索（REQ-1103）
+    primary: doubao
+    fallback_chain: [deepseek, qwen]
+    model_type: embedding
+    temperature: null
+    timeout_ms: 5000
+
+  # --- 关系管家 ---
+  - scene: relationship_reminder
+    description: 个性化互动提醒（REQ-1202）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.7
+    max_tokens: 512
+    timeout_ms: 8000
+
+  - scene: relationship_advice
+    description: 关系建议（REQ-1203）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.7
+    max_tokens: 1024
+    timeout_ms: 10000
+
+  # --- 动态系统 ---
+  - scene: feed_curation
+    description: AI策展动态流（REQ-0701）
+    primary: deepseek
+    fallback_chain: [doubao, kimi]
+    temperature: 0.5
+    max_tokens: 1024
+    timeout_ms: 8000
+
+  # --- 内容共创 ---
+  - scene: cocreate_content
+    description: AI内容共创（REQ-0702）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.9
+    max_tokens: 2048
+    timeout_ms: 15000
+
+  # --- 安全 ---
+  - scene: content_moderation
+    description: 敏感内容检测（REQ-0801）
+    primary: doubao
+    fallback_chain: [glm]
+    temperature: 0.0
+    max_tokens: 256
+    timeout_ms: 5000
+
+  # --- 增长 ---
+  - scene: share_copy
+    description: 分享文案生成（REQ-1401/1403）
+    primary: deepseek
+    fallback_chain: [doubao, glm]
+    temperature: 0.8
+    max_tokens: 512
+    timeout_ms: 8000
+
+# ============================================================
+# 三、多级限流（硬规则#51）
+# ============================================================
+rate_limiting:
+  # 用户级限流
+  user_level:
+    max_requests_per_minute: 30
+    max_tokens_per_minute: 50000
+    max_tokens_per_session: 500000  # $5等价（约500K tokens）
+    max_tokens_per_day: 2500000     # $25等价（硬规则#29：单租户日$50上限，留50%缓冲）
+    retry_after_header: true
+    degradation_hint: true
+
+  # Agent级限流
+  agent_level:
+    max_concurrent_requests: 10
+    max_requests_per_minute: 100
+    cooldown_after_failure: 30s
+
+  # Token级限流
+  token_level:
+    session_warning_threshold: 400000   # $4预警
+    session_hard_cap: 500000            # $5熔断
+    daily_warning_threshold: 2000000    # $20预警
+    daily_hard_cap: 2500000             # $25硬熔断
+
+  # 限流响应
+  rate_limit_response:
+    status: 429
+    headers:
+      - Retry-After
+      - X-RateLimit-Limit
+      - X-RateLimit-Remaining
+      - X-RateLimit-Reset
+    body_template:
+      code: "RATE_LIMITED"
+      message: "请求过于频繁，请稍后再试"
+      detail: "{limit_type} 已达到上限"
+      recovery_hint: "建议等待 {retry_after} 秒后重试，或降低使用频率"
+      request_id: "{request_id}"
+
+# ============================================================
+# 四、熔断配置
+# ============================================================
+circuit_breaker:
+  # 供应商级熔断
+  provider_level:
+    failure_threshold: 5          # 连续5次失败→熔断
+    success_threshold: 3          # 连续3次成功→半开→关闭
+    timeout_ms: 30000             # 熔断持续时间
+    half_open_max_requests: 3     # 半开状态最大请求数
+
+  # 场景级熔断
+  scene_level:
+    failure_threshold: 3
+    timeout_ms: 15000
+    half_open_max_requests: 2
+
+  # 全局熔断（所有AI服务不可用）
+  global_failover:
+    trigger: 所有供应商均不可用
+    action: 降级到确定性模式
+    degradation_services:
+      - match: 标签匹配（无AI）
+      - avatar: 关闭AI替身，纯AI握手模式
+      - chat_assist: 关闭AI辅助，纯聊天
+      - feed: 时间序（无AI策展）
+      - cocreate: 关闭共创入口
+    notification: 触发PagerDuty告警
+
+# ============================================================
+# 五、多供应商Failover（硬规则#54）
+# ============================================================
+failover:
+  strategy: priority_chain（优先级链式切换）
+  max_failover_time_ms: 30000      # <30s
+  health_check:
+    interval_seconds: 30
+    timeout_ms: 5000
+    unhealthy_threshold: 3
+    healthy_threshold: 2
+  fallback_order:
+    - provider: deepseek
+      weight: 40
+    - provider: doubao
+      weight: 30
+    - provider: glm
+      weight: 15
+    - provider: qwen
+      weight: 10
+    - provider: kimi
+      weight: 5
+    - provider: minimax
+      weight: 0（仅特定场景）
+
+# ============================================================
+# 六、Prompt版本管理（硬规则#56）
+# ============================================================
+prompt_versioning:
+  storage: git（prompts/目录）
+  review_required: true（PR流程）
+  shadow_mode_days: 7             # 影子模式验证≥1周
+  rollback_max_minutes: 5         # 一键回滚<5分钟
+  ab_testing:
+    enabled: true
+    traffic_split: [90, 10]       # 90%稳定版，10%实验版
+  versions:
+    - prompt: onboarding_dialogue
+      current: v1.2.0
+      shadow: v1.3.0-beta
+    - prompt: avatar_style_mimic
+      current: v1.5.0
+      shadow: v1.6.0-beta
+    - prompt: handshake_portrait
+      current: v1.1.0
+      shadow: null
+
+# ============================================================
+# 七、缓存策略（硬规则#52）
+# ============================================================
+cache:
+  enabled: true
+  cache_key_template: "{user_id}:{session_id}:{input_hash}:{model_version}"
+  ttl_seconds: 300                # 5分钟
+  max_cache_size_mb: 512
+  cacheable_scenes:
+    - feed_curation
+    - match_explain
+    - soul_portrait（按版本）
+  non_cacheable_scenes:
+    - onboarding_dialogue（实时对话）
+    - avatar_style_mimic（每次不同）
+    - content_moderation（安全必须实时）
+
+# ============================================================
+# 八、错误响应（硬规则#53）
+# ============================================================
+error_response:
+  format: structured
+  schema:
+    code: string          # 错误码（如 LLM_TIMEOUT）
+    message: string       # 用户可读错误信息
+    detail: string        # 技术细节（脱敏）
+    recovery_hint: string # 用户可执行的下一步操作
+    request_id: string    # 追踪ID
+  categories:
+    - type: LLM_TIMEOUT
+      message: "AI响应超时，正在重试"
+      recovery_hint: "请稍等片刻，或切换到手动模式"
+    - type: LLM_RATE_LIMITED
+      message: "AI服务繁忙"
+      recovery_hint: "建议稍后再试，或降低使用频率"
+    - type: LLM_CONTENT_FILTERED
+      message: "内容未通过安全审核"
+      recovery_hint: "请修改内容后重新发送"
+    - type: LLM_SERVICE_UNAVAILABLE
+      message: "AI服务暂时不可用"
+      recovery_hint: "已切换到精简模式，核心功能不受影响"
+    - type: SESSION_TOKEN_EXCEEDED
+      message: "当前会话已使用较多AI资源"
+      recovery_hint: "建议精简对话内容，或等待配额重置"

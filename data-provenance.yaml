@@ -1,0 +1,194 @@
+# data-provenance.yaml — 训练数据版权清查
+# 阶段0 STRATEGY | 产出日期：2026-06-28
+# 方法论：AISPC² v1.0 | P13 知识产权合规强制执行
+# 硬规则#23：所有训练数据来源记录在data-provenance.yaml，未经版权清查的数据集禁止使用
+
+# ============================================================
+# 一、模型来源清单
+# ============================================================
+
+models:
+  - name: DeepSeek-V4-Pro
+    provider: 深度求索（DeepSeek）
+    version: V4-Pro
+    usage: 研发阶段（需求分析/架构设计/代码审查）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://platform.deepseek.com/
+    notes: 国内合规模型，API调用方式使用，不涉及权重下载
+
+  - name: DeepSeek-V4-Flash
+    provider: 深度求索（DeepSeek）
+    version: V4-Flash
+    usage: 运行时（日常闲聊/低成本场景）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://platform.deepseek.com/
+    notes: 同上
+
+  - name: Doubao-Seed-2.1-Pro
+    provider: 字节跳动（ByteDance）
+    version: Seed-2.1-Pro
+    usage: 运行时（情感陪伴/Agent编排）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://www.volcengine.com/product/doubao
+    notes: 火山引擎豆包大模型
+
+  - name: Doubao-Seed-2.1-Turbo
+    provider: 字节跳动（ByteDance）
+    version: Seed-2.1-Turbo
+    usage: 运行时（低成本场景）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://www.volcengine.com/product/doubao
+    notes: 同上
+
+  - name: GLM-5.2
+    provider: 智谱AI（Zhipu AI）
+    version: GLM-5.2
+    usage: 研发阶段（后端代码/数据建模/测试）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://open.bigmodel.cn/
+    notes: 智谱AI开放平台
+
+  - name: GLM-5V-Turbo
+    provider: 智谱AI（Zhipu AI）
+    version: GLM-5V-Turbo
+    usage: 运行时（多模态理解）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://open.bigmodel.cn/
+    notes: 同上
+
+  - name: Qwen3.7-Plus
+    provider: 阿里云（Alibaba Cloud）
+    version: Qwen3.7-Plus
+    usage: 运行时（内容创作/多模态）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://tongyi.aliyun.com/
+    notes: 阿里云通义千问
+
+  - name: MiniMax-M3
+    provider: MiniMax（稀宇科技）
+    version: M3
+    usage: 研发阶段（设计生成）/ 运行时（情感陪伴）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://www.minimaxi.com/
+    notes: MiniMax开放平台
+
+  - name: Kimi-K2.7-Code
+    provider: 月之暗面（Moonshot AI）
+    version: K2.7-Code
+    usage: 研发阶段（前端代码生成）
+    license: 商业许可（API调用）
+    copyright_status: 已授权
+    provenance: https://kimi.moonshot.cn/
+    notes: Moonshot AI开放平台
+
+# ============================================================
+# 二、训练数据集清单
+# ============================================================
+
+training_datasets:
+  # 人格引擎训练数据
+  - name: 用户引导对话数据
+    source: 产品内采集（用户授权后）
+    type: 对话数据
+    license: 用户授权（opt-in）
+    copyright_status: 用户保留所有权，平台获得训练使用许可
+    has_pii: true
+    anonymization: 端侧处理+联邦学习，原始数据不上传
+    notes: 仅用于人格向量训练，不用于通用模型训练
+
+  - name: 人格向量基准数据集
+    source: 内部构建
+    type: 向量数据
+    license: 自有
+    copyright_status: 自有版权
+    has_pii: false
+    notes: 基于公开人格心理学框架（Big Five/OCEAN）构建的基准向量
+
+  # 匹配算法训练数据
+  - name: 匹配反馈数据
+    source: 产品内采集（用户授权后）
+    type: 行为数据
+    license: 用户授权（opt-in）
+    copyright_status: 用户保留所有权，平台获得训练使用许可
+    has_pii: false
+    anonymization: 匿名化处理
+    notes: 喜欢/跳过反馈用于优化匹配模型
+
+  # 内容安全
+  - name: 敏感词库
+    source: 第三方审核API + 自建
+    type: 文本数据
+    license: 商业许可
+    copyright_status: 已授权
+    has_pii: false
+    notes: 内容安全审核用敏感词库，定期更新
+
+# ============================================================
+# 三、第三方数据依赖
+# ============================================================
+
+third_party_data:
+  - name: 腾讯云IM SDK
+    provider: 腾讯云
+    usage: 消息通道
+    data_shared: 消息内容（加密传输）
+    license: 商业许可
+    copyright_status: 已授权
+    notes: 不涉及训练数据使用
+
+  - name: 第三方内容审核API
+    provider: 待定（阿里云/网易易盾/数美）
+    usage: 内容安全审核
+    data_shared: 用户发布内容
+    license: 商业许可
+    copyright_status: 已授权
+    notes: 审核数据不用于训练
+
+  - name: 短信验证码服务
+    provider: 待定（阿里云短信/腾讯云短信）
+    usage: 注册登录验证
+    data_shared: 手机号
+    license: 商业许可
+    copyright_status: 已授权
+    notes: 仅用于验证码发送，不存储
+
+# ============================================================
+# 四、版权合规声明
+# ============================================================
+
+compliance_statements:
+  - 所有API调用模型均使用国内合规供应商的商业许可，不涉及模型权重下载与二次训练
+  - 用户对话数据不用于通用模型训练（opt-out默认），仅用于用户个人人格向量训练
+  - 用户数据训练需经用户明确授权（opt-in），用户可随时撤销授权并删除数据
+  - 所有AI生成内容（含AI共创内容）版权归用户所有，平台获得非独占使用许可
+  - AI生成内容携带显式标识（"AI生成"/"人+AI共创"），符合中国《生成式AI服务管理办法》
+  - 训练数据使用前均经人类审核+偏差检测，禁止使用未经版权清查的第三方数据集
+  - 算法备案材料将在阶段⑦ LAUNCH前准备完毕
+
+# ============================================================
+# 五、禁止使用清单
+# ============================================================
+
+prohibited:
+  - 禁止使用未经版权清查的第三方数据集
+  - 禁止使用爬虫采集的未授权数据
+  - 禁止将用户对话数据用于通用模型训练
+  - 禁止在未授权情况下将用户数据共享给第三方
+  - 禁止使用海外未备案模型（如OpenAI/Anthropic/Google）
+
+# ============================================================
+# 六、更新记录
+# ============================================================
+
+changelog:
+  - date: 2026-06-28
+    version: "1.0"
+    changes: 初始版本，覆盖所有研发/运行时模型、训练数据集、第三方依赖

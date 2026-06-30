@@ -1,0 +1,173 @@
+# 影子模式配置 — 队友（duiyou）AI社交APP
+# 阶段④ PLAN | 产出日期：2026-06-29
+# 方法论：AISPC² v1.0 | 硬规则#19 影子模式≥2周 | 硬规则#56 Prompt影子验证≥1周
+#
+# 注意：本项目 industry=normal（非受监管行业），影子模式非强制执行。
+# 但仍建议对关键AI功能（AI替身破冰、匹配算法、Prompt更新）启用影子模式
+# 以降低AI行为异常风险，并满足硬规则#56的Prompt影子验证要求。
+
+meta:
+  project: duiyou
+  stage: 4
+  industry: normal
+  shadow_mode_required: false      # 非受监管行业，非强制执行
+  shadow_mode_recommended: true    # 关键AI功能建议启用
+  config_version: "1.0.0"
+
+# ============================================================
+# 一、影子模式总览
+# ============================================================
+shadow_mode:
+  enabled: true
+  description: >
+    影子模式：AI在后台并行运行，不实际执行操作，仅记录AI决策结果与真实结果对比。
+    验证周期≥2周，达标后切换AI实际执行。
+  min_duration_days: 14
+  traffic_sampling_rate: 0.1       # 10%流量采样（降低AI成本）
+
+# ============================================================
+# 二、影子模式覆盖场景
+# ============================================================
+shadow_scenarios:
+  # --- 场景1：AI替身破冰影子模式 ---
+  - name: avatar_icebreak_shadow
+    description: AI替身破冰（REQ-0301）后台并行生成消息，与真人发送消息对比
+    enabled: true
+    shadow_duration_days: 14
+    metrics:
+      - ai_flavor_score（AI味评分）
+      - response_rate（对方回复率）
+      - conversation_depth（对话轮次）
+      - meltdown_trigger_rate（熔断触发率）
+      - boundary_violation_rate（越界率）
+    acceptance_criteria:
+      ai_flavor_score: < 0.3（越低越好）
+      response_rate: >= 真人回复率
+      conversation_depth: >= 真人对话深度
+      meltdown_trigger_rate: < 5%
+      boundary_violation_rate: 0%
+    comparison:
+      baseline: 真人发送的破冰消息
+      target: AI替身生成的破冰消息
+      method: A/B盲测对比
+
+  # --- 场景2：匹配算法影子模式 ---
+  - name: match_algorithm_shadow
+    description: 匹配算法（REQ-0201）后台并行运行新版本，与当前版本对比
+    enabled: true
+    shadow_duration_days: 14
+    metrics:
+      - match_acceptance_rate（匹配接受率）
+      - conversation_initiation_rate（对话发起率）
+      - user_satisfaction_score（用户满意度）
+      - match_diversity（匹配多样性）
+    acceptance_criteria:
+      match_acceptance_rate: >= 当前版本
+      conversation_initiation_rate: >= 当前版本
+      user_satisfaction_score: >= 当前版本
+      match_diversity: >= 当前版本（不形成信息茧房）
+    comparison:
+      baseline: 当前匹配算法版本
+      target: 新匹配算法版本
+      method: 并行运行对比
+
+  # --- 场景3：Prompt影子验证 ---
+  - name: prompt_shadow_validation
+    description: 新Prompt版本（硬规则#56）影子模式验证≥1周
+    enabled: true
+    shadow_duration_days: 7
+    prompts:
+      - onboarding_dialogue_v1.3.0
+      - avatar_style_mimic_v1.6.0
+      - handshake_portrait_v1.2.0
+    metrics:
+      - output_quality_score（输出质量评分）
+      - safety_filter_rate（安全过滤率）
+      - token_efficiency（Token效率）
+      - user_override_rate（用户覆写率）
+    acceptance_criteria:
+      output_quality_score: >= 当前版本
+      safety_filter_rate: <= 当前版本
+      token_efficiency: >= 当前版本（同等质量下Token更少）
+      user_override_rate: <= 当前版本
+    comparison:
+      baseline: 当前Prompt版本
+      target: 新Prompt版本
+      method: 10%流量并行对比
+
+  # --- 场景4：AI内容共创影子模式 ---
+  - name: cocreate_shadow
+    description: AI内容共创（REQ-0702）后台并行生成，对比用户编辑率
+    enabled: false                # V1.0可选
+    shadow_duration_days: 14
+    metrics:
+      - edit_rate（用户编辑率）
+      - send_rate（发送率）
+      - share_rate（分享率）
+      - ai_label_accuracy（AI标识准确率）
+    acceptance_criteria:
+      edit_rate: <= 30%
+      send_rate: >= 50%
+      share_rate: >= 10%
+      ai_label_accuracy: 100%
+
+# ============================================================
+# 三、影子模式数据流
+# ============================================================
+data_flow:
+  # 影子模式不影响用户体验
+  user_impact: none（完全后台运行）
+  latency_budget_ms: 100          # 影子模式额外延迟<100ms
+
+  # 双写模式
+  dual_write:
+    - source: 用户请求
+      route: 生产路径（真实执行）
+    - source: 用户请求（10%采样）
+      route: 影子路径（并行记录，不执行）
+
+  # 影子数据存储
+  shadow_data:
+    storage: postgresql（shadow_results表）
+    retention_days: 90
+    comparison_interval_hours: 24
+
+  # 对比分析
+  comparison:
+    frequency: daily
+    method: 统计对比（均值/分位数/分布）
+    report_format: markdown（自动生成）
+
+# ============================================================
+# 四、门禁切换
+# ============================================================
+gate_transition:
+  # 从影子模式切换到实际执行的条件
+  conditions:
+    - 所有acceptance_criteria持续达标≥14天
+    - 无安全事件（熔断/越界/违规）发生
+    - 人工审核通过
+  rollback_conditions:
+    - 安全事件发生
+    - 关键指标下降>10%
+    - 用户投诉显著增加
+  rollback_max_minutes: 5         # 硬规则#14 回滚<5分钟
+
+# ============================================================
+# 五、告警配置
+# ============================================================
+alerts:
+  - name: ShadowAccuracyDrop
+    condition: 影子模式指标连续2天低于baseline
+    severity: warning
+    action: 暂停切换计划，人工评估
+
+  - name: ShadowSafetyViolation
+    condition: 影子模式发生安全事件（熔断/越界/违规）
+    severity: critical
+    action: 立即终止影子模式，禁止切换
+
+  - name: ShadowDurationMet
+    condition: 影子模式运行≥14天且所有指标达标
+    severity: info
+    action: 通知人工审核，准备切换

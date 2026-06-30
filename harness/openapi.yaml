@@ -1,0 +1,1690 @@
+openapi: "3.0.3"
+info:
+  title: 队友（duiyou）AI社交APP API
+  description: >
+    队友（duiyou）AI原生社交应用API规范。
+    API版本化策略：/api/v1/ 为当前稳定版本，废弃版本有明确Sunset周期。
+    所有API必须携带JWT Token（除注册/登录外）。
+  version: "1.0.0"
+  contact:
+    name: duiyou团队
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://api.duiyou.app/api/v1
+    description: 生产环境
+  - url: https://staging.duiyou.app/api/v1
+    description: 预发布环境
+  - url: http://localhost:8000/api/v1
+    description: 本地开发
+
+tags:
+  - name: Auth
+    description: 认证与授权
+  - name: Users
+    description: 用户管理
+  - name: Match
+    description: 智能匹配
+  - name: Chat
+    description: 实时聊天
+  - name: Avatar
+    description: AI替身破冰
+  - name: Handshake
+    description: AI握手
+  - name: Feed
+    description: 动态社区
+  - name: Profile
+    description: 个人主页
+  - name: Memory
+    description: 记忆回廊
+  - name: Relationship
+    description: 关系管家
+  - name: Notification
+    description: 通知系统
+  - name: Growth
+    description: 增长系统
+  - name: CoCreate
+    description: AI内容共创
+
+# ============================================================
+# 安全定义
+# ============================================================
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer Token，调用 /auth/refresh 刷新
+
+  # --- 通用响应结构 ---
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: 错误码
+          example: "USER_NOT_FOUND"
+        message:
+          type: string
+          description: 用户可读错误信息
+          example: "用户不存在"
+        detail:
+          type: string
+          description: 技术细节（脱敏）
+          example: "user_id=xxx not found in database"
+        recovery_hint:
+          type: string
+          description: 用户可执行的下一步操作
+          example: "请检查用户ID是否正确"
+        request_id:
+          type: string
+          description: 追踪ID
+          example: "req_a1b2c3d4"
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+        total:
+          type: integer
+        total_pages:
+          type: integer
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+      description: 幂等键（硬规则#45），写操作必须携带，重试时复用同一键
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nickname:
+          type: string
+          maxLength: 20
+        avatar_url:
+          type: string
+          format: uri
+        age:
+          type: integer
+          minimum: 18
+        gender:
+          type: string
+          enum: [male, female, other]
+        city:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    PersonalityVector:
+      type: object
+      properties:
+        version:
+          type: string
+        dimensions:
+          type: integer
+          example: 128
+        vector:
+          type: array
+          items:
+            type: number
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        last_updated:
+          type: string
+          format: date-time
+
+    SoulPortrait:
+      type: object
+      properties:
+        summary:
+          type: string
+          description: 自然语言灵魂画像摘要
+          maxLength: 500
+        dimensions:
+          type: object
+          description: 各维度详细描述
+        ai_generated:
+          type: boolean
+          default: true
+        generated_at:
+          type: string
+          format: date-time
+
+    MatchCandidate:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        fit_score:
+          type: number
+          minimum: 0
+          maximum: 1
+        explanation:
+          $ref: '#/components/schemas/MatchExplanation'
+        handshake_portrait:
+          type: string
+          description: 对方画像卡片（自然语言）
+
+    MatchExplanation:
+      type: object
+      properties:
+        l1_summary:
+          type: string
+          description: L1一句话决策依据
+        l2_factors:
+          type: object
+          description: L2因子分解（各维度得分）
+          properties:
+            interest_overlap:
+              type: number
+            style_compatibility:
+              type: number
+            value_alignment:
+              type: number
+            conversation_potential:
+              type: number
+        l3_counterfactual:
+          type: string
+          description: L3反事实解释
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sender_id:
+          type: string
+          format: uuid
+        receiver_id:
+          type: string
+          format: uuid
+        content:
+          type: string
+          maxLength: 5000
+        type:
+          type: string
+          enum: [text, image, voice, ai_avatar, ai_cocreate]
+        is_ai:
+          type: boolean
+          default: false
+        ai_label:
+          type: string
+          description: AI生成标识（如 type=ai_avatar 或 ai_cocreate 时）
+          enum: [AI生成, 人+AI共创]
+        created_at:
+          type: string
+          format: date-time
+        recalled:
+          type: boolean
+          default: false
+
+    FeedItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        author_id:
+          type: string
+          format: uuid
+        content:
+          type: string
+          maxLength: 2000
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+          maxItems: 9
+        ai_copy:
+          type: string
+          description: AI配文
+        ai_label:
+          type: string
+          enum: [AI生成, 人+AI共创]
+        likes_count:
+          type: integer
+        comments_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    MemoryHighlight:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        memory_type:
+          type: string
+          enum: [first_chat, milestone, topic_highlight, relationship_upgrade]
+        title:
+          type: string
+        summary:
+          type: string
+        date:
+          type: string
+          format: date
+        stats:
+          type: object
+          description: 互动统计
+
+    RelationshipGradient:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        gradient:
+          type: string
+          enum: [stranger, acquaintance, friend, close_friend, soulmate]
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        last_interaction:
+          type: string
+          format: date-time
+        suggested_reminder:
+          type: string
+          description: AI个性化互动提醒
+
+    NotificationItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [match, message, reminder, system, handshake, milestone]
+        title:
+          type: string
+        body:
+          type: string
+        data:
+          type: object
+          description: 跳转数据
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    InviteLink:
+      type: object
+      properties:
+        code:
+          type: string
+        url:
+          type: string
+          format: uri
+        created_by:
+          type: string
+          format: uuid
+        conversions:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    ShareCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [profile, highlight, invite, cocreate]
+        title:
+          type: string
+        description:
+          type: string
+        image_url:
+          type: string
+          format: uri
+        link_url:
+          type: string
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+
+# ============================================================
+# API路径
+# ============================================================
+paths:
+  # ========================================
+  # 认证模块
+  # ========================================
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: 手机号注册
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code, nickname]
+              properties:
+                phone:
+                  type: string
+                  pattern: '^1[3-9]\d{9}$'
+                code:
+                  type: string
+                  pattern: '^\d{6}$'
+                nickname:
+                  type: string
+                  maxLength: 20
+                age:
+                  type: integer
+                  minimum: 18
+                gender:
+                  type: string
+                  enum: [male, female, other]
+      responses:
+        '201':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+                  access_token: { type: string }
+                  refresh_token: { type: string }
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 手机号已注册
+        '429':
+          description: 短信验证码发送过于频繁
+
+  /auth/wechat-login:
+    post:
+      tags: [Auth]
+      summary: 微信授权登录
+      operationId: wechatLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: 微信授权code
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+                  access_token: { type: string }
+                  refresh_token: { type: string }
+                  is_new_user: { type: boolean }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: 刷新Token
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Token刷新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: { type: string }
+                  refresh_token: { type: string }
+
+  /auth/send-code:
+    post:
+      tags: [Auth]
+      summary: 发送短信验证码
+      operationId: sendCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  pattern: '^1[3-9]\d{9}$'
+      responses:
+        '200':
+          description: 验证码已发送
+        '429':
+          description: 发送过于频繁，请稍后再试
+
+  # ========================================
+  # 用户模块
+  # ========================================
+  /users/me:
+    get:
+      tags: [Users]
+      summary: 获取当前用户信息
+      operationId: getCurrentUser
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: 用户信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    patch:
+      tags: [Users]
+      summary: 更新当前用户信息
+      operationId: updateCurrentUser
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nickname: { type: string, maxLength: 20 }
+                avatar_url: { type: string, format: uri }
+                city: { type: string }
+                bio: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /users/me/settings:
+    get:
+      tags: [Users]
+      summary: 获取隐私设置
+      operationId: getSettings
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: 隐私设置
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ai_avatar_enabled: { type: boolean }
+                  show_soul_portrait: { type: boolean }
+                  data_collection_consent: { type: boolean }
+                  notification_preferences: { type: object }
+    patch:
+      tags: [Users]
+      summary: 更新隐私设置
+      operationId: updateSettings
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ai_avatar_enabled: { type: boolean }
+                show_soul_portrait: { type: boolean }
+                data_collection_consent: { type: boolean }
+
+  /users/me/personality:
+    get:
+      tags: [Users]
+      summary: 获取当前用户人格向量
+      operationId: getPersonalityVector
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: 人格向量
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalityVector'
+
+  /users/me/personality/evolve:
+    post:
+      tags: [Users]
+      summary: 触发人格演化（增量更新）
+      operationId: evolvePersonality
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/schemas/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                trigger_event:
+                  type: string
+                  enum: [new_interest, behavior_change, manual]
+      responses:
+        '200':
+          description: 演化结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalityVector'
+
+  /users/me/soul-portrait:
+    get:
+      tags: [Users]
+      summary: 获取AI灵魂画像
+      operationId: getSoulPortrait
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: 灵魂画像
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoulPortrait'
+
+  /users/{userId}/soul-portrait:
+    get:
+      tags: [Users]
+      summary: 获取他人灵魂画像（需对方授权）
+      operationId: getOtherSoulPortrait
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 灵魂画像
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoulPortrait'
+        '403':
+          description: 对方未授权画像可见
+
+  # ========================================
+  # 匹配模块
+  # ========================================
+  /match/request:
+    post:
+      tags: [Match]
+      summary: 发起匹配请求
+      operationId: requestMatch
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/schemas/IdempotencyKey'
+      responses:
+        '201':
+          description: 匹配请求已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id: { type: string, format: uuid }
+
+  /match/candidates:
+    get:
+      tags: [Match]
+      summary: 获取匹配候选列表
+      operationId: getMatchCandidates
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 候选列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  candidates:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MatchCandidate'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /match/{candidateId}/like:
+    post:
+      tags: [Match]
+      summary: 喜欢候选人
+      operationId: likeCandidate
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: candidateId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matched:
+                    type: boolean
+                    description: 是否互相喜欢（匹配成功）
+                  match_id:
+                    type: string
+                    format: uuid
+                    description: 匹配成功时返回
+
+  /match/{candidateId}/skip:
+    post:
+      tags: [Match]
+      summary: 跳过候选人
+      operationId: skipCandidate
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: candidateId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 已跳过
+
+  /match/explain/{matchId}:
+    get:
+      tags: [Match]
+      summary: 获取匹配可解释性报告
+      operationId: getMatchExplanation
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 匹配解释
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchExplanation'
+
+  /match/explain/{matchId}/feedback:
+    post:
+      tags: [Match]
+      summary: 匹配解释反馈（有用/没用）
+      operationId: feedbackMatchExplanation
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [helpful]
+              properties:
+                helpful: { type: boolean }
+                comment: { type: string, maxLength: 500 }
+
+  # ========================================
+  # 聊天模块
+  # ========================================
+  /chat/sessions:
+    get:
+      tags: [Chat]
+      summary: 获取聊天列表
+      operationId: getChatSessions
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: 聊天列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        session_id: { type: string, format: uuid }
+                        partner: { $ref: '#/components/schemas/User' }
+                        last_message: { $ref: '#/components/schemas/Message' }
+                        unread_count: { type: integer }
+                        relationship_gradient: { type: string }
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /chat/sessions/{sessionId}/messages:
+    get:
+      tags: [Chat]
+      summary: 获取聊天记录
+      operationId: getMessages
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cursor
+          in: query
+          schema: { type: string }
+          description: 分页游标（上一条消息ID）
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 100 }
+      responses:
+        '200':
+          description: 消息列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+                  next_cursor:
+                    type: string
+
+  /chat/sessions/{sessionId}/messages/{messageId}/recall:
+    post:
+      tags: [Chat]
+      summary: 撤回消息（2分钟内）
+      operationId: recallMessage
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: messageId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 已撤回
+        '403':
+          description: 超过2分钟无法撤回
+
+  /chat/sessions/{sessionId}/read:
+    post:
+      tags: [Chat]
+      summary: 标记已读
+      operationId: markRead
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+
+  # ========================================
+  # AI替身模块
+  # ========================================
+  /avatar/sessions/{sessionId}/generate:
+    post:
+      tags: [Avatar]
+      summary: 生成AI替身破冰消息
+      operationId: generateAvatarMessage
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: AI替身消息
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    $ref: '#/components/schemas/Message'
+                  round:
+                    type: integer
+                    description: 当前轮次（1-3）
+                  remaining_rounds:
+                    type: integer
+        '403':
+          description: 已达3轮上限，必须真人接管
+        '503':
+          description: AI服务不可用，降级到纯聊天模式
+
+  /avatar/sessions/{sessionId}/takeover:
+    post:
+      tags: [Avatar]
+      summary: 真人接管（提前结束AI替身）
+      operationId: takeoverAvatar
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 已接管
+
+  /avatar/sessions/{sessionId}/retract:
+    post:
+      tags: [Avatar]
+      summary: 撤回AI替身消息
+      operationId: retractAvatarMessage
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message_id]
+              properties:
+                message_id: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 已撤回（纳入质量信号）
+
+  # ========================================
+  # AI握手模块
+  # ========================================
+  /handshake/{matchId}/portrait:
+    get:
+      tags: [Handshake]
+      summary: 获取对方画像卡片
+      operationId: getHandshakePortrait
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 画像卡片
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  portrait:
+                    type: string
+                    description: 50-100字自然语言画像
+                  common_topics:
+                    type: array
+                    items:
+                      type: string
+                    description: 共同话题推荐
+                  fit_analysis:
+                    type: string
+                    description: 契合度分析
+
+  /handshake/{matchId}/topics:
+    get:
+      tags: [Handshake]
+      summary: 获取共同话题推荐
+      operationId: getHandshakeTopics
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 话题推荐
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  topics:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        topic: { type: string }
+                        depth: { type: string, enum: [surface, medium, deep] }
+                        opener: { type: string, description: 破冰文案建议 }
+
+  # ========================================
+  # 动态模块
+  # ========================================
+  /feed:
+    get:
+      tags: [Feed]
+      summary: 获取动态流
+      operationId: getFeed
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [time, ai_curated]
+            default: time
+          description: 排序方式：time=时间序，ai_curated=AI策展序
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, maximum: 50 }
+      responses:
+        '200':
+          description: 动态流
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeedItem'
+                  next_cursor:
+                    type: string
+    post:
+      tags: [Feed]
+      summary: 发布动态
+      operationId: createFeed
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/schemas/IdempotencyKey'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  maxLength: 2000
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  maxItems: 9
+                use_ai_copy:
+                  type: boolean
+                  description: 是否使用AI配文
+      responses:
+        '201':
+          description: 发布成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedItem'
+
+  /feed/{feedId}:
+    get:
+      tags: [Feed]
+      summary: 获取动态详情
+      operationId: getFeedDetail
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 动态详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedItem'
+
+  /feed/{feedId}/like:
+    post:
+      tags: [Feed]
+      summary: 点赞/取消点赞
+      operationId: likeFeed
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 操作成功
+
+  /feed/{feedId}/comments:
+    get:
+      tags: [Feed]
+      summary: 获取动态评论
+      operationId: getFeedComments
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cursor
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 评论列表
+
+  # ========================================
+  # 个人主页模块
+  # ========================================
+  /profile/{userId}:
+    get:
+      tags: [Profile]
+      summary: 获取个人主页
+      operationId: getProfile
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 个人主页数据
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+                  soul_portrait_visible: { type: boolean }
+                  soul_portrait: { $ref: '#/components/schemas/SoulPortrait' }
+                  feeds:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeedItem'
+                  personality_card:
+                    type: object
+                    description: 数字人设卡
+
+  # ========================================
+  # 记忆回廊模块
+  # ========================================
+  /memory/{relationshipId}/highlights:
+    get:
+      tags: [Memory]
+      summary: 获取高光回顾
+      operationId: getHighlights
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: relationshipId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cursor
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 高光回顾列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  highlights:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MemoryHighlight'
+                  next_cursor:
+                    type: string
+
+  /memory/{relationshipId}/milestones:
+    get:
+      tags: [Memory]
+      summary: 获取里程碑
+      operationId: getMilestones
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: relationshipId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 里程碑列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  milestones:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MemoryHighlight'
+
+  /memory/{relationshipId}/search:
+    get:
+      tags: [Memory]
+      summary: 自然语言记忆检索
+      operationId: searchMemory
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: relationshipId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: query
+          in: query
+          required: true
+          schema: { type: string }
+          description: 自然语言查询（如"上次聊露营是什么时候"）
+      responses:
+        '200':
+          description: 检索结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MemoryHighlight'
+
+  /memory/{relationshipId}/highlights/{highlightId}:
+    delete:
+      tags: [Memory]
+      summary: 删除AI记忆
+      operationId: deleteMemory
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: relationshipId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: highlightId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 已删除
+        '400':
+          description: 删除操作需二次确认
+
+  # ========================================
+  # 关系管家模块
+  # ========================================
+  /relationship/{userId}/gradient:
+    get:
+      tags: [Relationship]
+      summary: 获取关系梯度
+      operationId: getRelationshipGradient
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 关系梯度
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelationshipGradient'
+
+  /relationship/{userId}/reminder:
+    get:
+      tags: [Relationship]
+      summary: 获取互动提醒
+      operationId: getReminder
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 互动提醒
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reminder:
+                    type: string
+                    description: AI个性化提醒文案
+                  reason:
+                    type: string
+                    description: 提醒原因
+
+  /relationship/{userId}/advice:
+    get:
+      tags: [Relationship]
+      summary: 获取关系建议
+      operationId: getRelationshipAdvice
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: 关系建议
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  advice:
+                    type: string
+                  topics:
+                    type: array
+                    items:
+                      type: string
+                  timing:
+                    type: string
+
+  # ========================================
+  # 通知模块
+  # ========================================
+  /notifications:
+    get:
+      tags: [Notification]
+      summary: 获取通知列表
+      operationId: getNotifications
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [match, message, reminder, system, handshake, milestone]
+      responses:
+        '200':
+          description: 通知列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NotificationItem'
+                  unread_count: { type: integer }
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  /notifications/read-all:
+    post:
+      tags: [Notification]
+      summary: 全部标记已读
+      operationId: markAllRead
+      security: [{bearerAuth: []}]
+
+  /notifications/preferences:
+    get:
+      tags: [Notification]
+      summary: 获取通知偏好
+      operationId: getNotificationPreferences
+      security: [{bearerAuth: []}]
+    patch:
+      tags: [Notification]
+      summary: 更新通知偏好
+      operationId: updateNotificationPreferences
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                push_enabled: { type: boolean }
+                do_not_disturb_start: { type: string, format: time }
+                do_not_disturb_end: { type: string, format: time }
+                category_preferences:
+                  type: object
+                  properties:
+                    match: { type: boolean }
+                    message: { type: boolean }
+                    reminder: { type: boolean }
+                    system: { type: boolean }
+
+  /devices/register:
+    post:
+      tags: [Notification]
+      summary: 注册设备推送Token
+      operationId: registerDevice
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string }
+                platform: { type: string, enum: [ios, android] }
+
+  # ========================================
+  # 增长模块
+  # ========================================
+  /growth/invite:
+    post:
+      tags: [Growth]
+      summary: 生成邀请链接
+      operationId: createInviteLink
+      security: [{bearerAuth: []}]
+      responses:
+        '201':
+          description: 邀请链接
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteLink'
+
+  /growth/invite/{code}:
+    get:
+      tags: [Growth]
+      summary: 获取邀请详情
+      operationId: getInviteDetail
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: 邀请详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteLink'
+
+  /growth/invite/{code}/stats:
+    get:
+      tags: [Growth]
+      summary: 获取邀请转化统计
+      operationId: getInviteStats
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string }
+
+  /growth/share-card:
+    post:
+      tags: [Growth]
+      summary: 生成分享卡片
+      operationId: createShareCard
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/schemas/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type:
+                  type: string
+                  enum: [profile, highlight, invite, cocreate]
+                target_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: 分享卡片
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareCard'
+
+  /growth/deeplink/resolve:
+    post:
+      tags: [Growth]
+      summary: 解析DeepLink
+      operationId: resolveDeepLink
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, format: uri }
+
+  # ========================================
+  # AI内容共创模块
+  # ========================================
+  /cocreate/generate:
+    post:
+      tags: [CoCreate]
+      summary: 生成AI共创内容
+      operationId: generateCoCreate
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/schemas/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, type]
+              properties:
+                session_id:
+                  type: string
+                  format: uuid
+                type:
+                  type: string
+                  enum: [joke, sticker, story, meme]
+                context:
+                  type: string
+                  description: 聊天上下文
+      responses:
+        '200':
+          description: 共创内容
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: string
+                  ai_label:
+                    type: string
+                    enum: [AI生成, 人+AI共创]
+                  editable:
+                    type: boolean
+                    default: true
+
+  /cocreate/generate/copy:
+    post:
+      tags: [CoCreate]
+      summary: 生成AI配文（动态使用）
+      operationId: generateCopy
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: uri
+                  maxItems: 9
+      responses:
+        '200':
+          description: AI配文
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  copy:
+                    type: string
+                  ai_label:
+                    type: string
+                    default: "AI生成"
+
+  # ========================================
+  # 安全审核（内部API）
+  # ========================================
+  /safety/check:
+    post:
+      tags: [Notification]
+      summary: 内容安全审核（内部调用）
+      operationId: safetyCheck
+      security: [{bearerAuth: []}]
+      description: 由服务端自动调用，客户端不可直接访问
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content, content_type]
+              properties:
+                content: { type: string }
+                content_type: { type: string, enum: [text, image, voice] }
+      responses:
+        '200':
+          description: 审核结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  passed: { type: boolean }
+                  reason: { type: string }
+                  meltdown: { type: boolean, description: 是否触发熔断 }
+                  safe_template: { type: string, description: 熔断时展示的安全模板 }
+
+  # ========================================
+  # 健康检查
+  # ========================================
+  /health:
+    get:
+      tags: [Notification]
+      summary: 健康检查
+      operationId: healthCheck
+      security: []
+      responses:
+        '200':
+          description: 服务健康
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [healthy, degraded, down] }
+                  services:
+                    type: object
+                    properties:
+                      database: { type: string }
+                      redis: { type: string }
+                      ai_services: { type: string }
+                      message_queue: { type: string }

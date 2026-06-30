@@ -1,0 +1,56 @@
+# ============================================================
+# pyproject.toml — 队友（duiyou）Python AI中台
+# 工具链：ruff（lint+format）+ mypy（类型）+ pytest（测试）
+# ============================================================
+
+[project]
+name = "duiyou-ai"
+version = "0.1.0"
+description = "duiyou AI中台 — Agent编排层（AISPC² v1.0 阶段⑤BUILD）"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "S",   # bandit（安全）
+    "ANN", # 类型注解
+]
+ignore = []  # ruff已废弃ANN101/ANN102
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # 测试允许assert
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--cov=.",
+    "--cov-report=term-missing",
+    "--cov-fail-under=80",  # 单元测试覆盖率≥80%（unit-criteria.md）
+]
+markers = [
+    "unit: 单元测试",
+    "integration: 集成测试（需外部服务）",
+    "eval: 评测用例（对应evals/dataset.jsonl）",
+]
